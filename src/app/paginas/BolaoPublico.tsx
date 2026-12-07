@@ -52,16 +52,39 @@ function QueroParticipar({ tokenBolao, resumo }: { tokenBolao: string; resumo: R
     const r = await inscreverNoBolao(tokenBolao, nomeFinal, zapFinal, qtd)
     setOcupado(false)
     if (r.erro || !r.token) return setErro(r.erro)
-    if (apostador) {
-      await vincularMinhaConta(r.token)
-      if (!usaPerfil) await salvarPerfil(nomeFinal, zapFinal) // guarda na conta para a próxima inscrição
-    } // se falhar, o link pessoal continua valendo; dá para vincular depois
+    await vincularMinhaConta(r.token) // se falhar, o link pessoal continua valendo e Meus bolões liga sozinho depois
+    if (!usaPerfil) await salvarPerfil(nomeFinal, zapFinal) // guarda na conta para a próxima inscrição
     try {
       localStorage.setItem(chaveMeuLink(tokenBolao), r.token)
     } catch {
       /* sem armazenamento: a pessoa precisa guardar o link da próxima tela */
     }
     navigate(`/p/${r.token}`)
+  }
+
+  if (!apostador) {
+    return (
+      <section className="card" style={{ marginTop: 14 }}>
+        <h2>Quero participar</h2>
+        {meuLink && (
+          <p className="ok">
+            Você já se inscreveu neste aparelho. <Link to={`/p/${meuLink}`}>Abrir a minha participação</Link>
+          </p>
+        )}
+        {adm ? (
+          <p className="muted">Você está com a conta do organizador aberta. Para participar como apostador, saia e entre com uma conta de apostador.</p>
+        ) : (
+          <>
+            <p>
+              Para participar deste bolão, <strong>entre ou crie a sua conta</strong>. É rápido e é assim que você acompanha as suas cotas depois (inclusive se limpar o navegador). Ao terminar, você volta direto para este bolão.
+            </p>
+            <Link to="/apostador" state={{ voltar: `/b/${tokenBolao}` }} className="primario" style={{ display: 'inline-block', padding: '12px 22px', borderRadius: 999, textDecoration: 'none', fontWeight: 700 }}>
+              Entrar ou criar conta
+            </Link>
+          </>
+        )}
+      </section>
+    )
   }
 
   return (
@@ -72,13 +95,7 @@ function QueroParticipar({ tokenBolao, resumo }: { tokenBolao: string; resumo: R
           Você já se inscreveu neste aparelho. <Link to={`/p/${meuLink}`}>Abrir a minha participação</Link>
         </p>
       )}
-      {apostador ? (
-        <p className="ok pequeno">Você está com a conta aberta: esta inscrição fica ligada a ela e aparece em “Minha área”.</p>
-      ) : (
-        <p className="muted pequeno">
-          Quer guardar o histórico das suas cotas? <Link to="/apostador">Crie sua conta ou entre</Link> antes de se inscrever.
-        </p>
-      )}
+      <p className="ok pequeno">Você está com a conta aberta: esta inscrição fica ligada a ela e aparece em “Meus bolões”.</p>
       <form onSubmit={(e) => void enviar(e)}>
         {usaPerfil && (
           <p>

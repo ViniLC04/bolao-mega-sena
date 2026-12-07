@@ -31,7 +31,7 @@ export function CascaPublica() {
             </NavLink>
             {!adm && (
               <NavLink to={apostador ? '/minha-area' : '/apostador'} className={({ isActive }) => `botao-apostar${isActive ? ' ativo' : ''}`}>
-                {apostador ? 'Bolões disponíveis' : 'Apostar'}
+                {apostador ? 'Meus bolões' : 'Apostar'}
               </NavLink>
             )}
             <NavLink to={adm ? '/painel' : '/entrar'} className={classe}>

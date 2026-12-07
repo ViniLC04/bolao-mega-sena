@@ -17,6 +17,9 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 ## Fase 11 (perfil na conta) — limites conhecidos
 - Nome e WhatsApp do perfil ficam em `user_metadata`, que a própria pessoa pode editar (igual a digitar na inscrição); o ADM confere os dados na lista de Participantes.
 
+## Fase 16 (inscrição só com conta) — limites conhecidos
+- Inscrições feitas sem conta antes da Fase 16 ficam sem `user_id` até a pessoa abrir o link pessoal logada ou entrar em "Meus bolões" no mesmo aparelho; nada é perdido.
+
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |
 |---|---|---|---|

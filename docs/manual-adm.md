@@ -120,6 +120,12 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 4. Não aparecem sobrenome, contato nem quem já pagou. Se dois participantes tiverem o mesmo primeiro nome, aparecem como "Ana (1)" e "Ana (2)".
 5. **Gerar link novo** troca o endereço (o antigo para de funcionar). **Desligar** tira o acesso. Mande o link só para quem participa.
 
+## 10f. Inscrição só com conta (Fase 16)
+
+- Pelo link do bolão, **só quem tem conta se inscreve**: sem login, a página mostra "Entrar ou criar conta" e, depois do login, a pessoa volta ao mesmo bolão. Rode uma vez `supabase/migrations/013_inscricao_so_com_conta.sql`.
+- **Quem já se inscreveu antes não perde nada:** o link pessoal continua funcionando sem login (cotas, PIX, comprovante, aumentar cotas). Ao entrar em **Meus bolões**, o app liga à conta as inscrições feitas naquele mesmo aparelho; se for outro aparelho, a pessoa abre o link pessoal logada (você reenvia em **Participantes**).
+- O botão do menu para quem está logado chama-se **Meus bolões** (cotas dele e bolões abertos). Os **jogos** só aparecem depois que você fecha as inscrições e congela o bolão; o cartão da pessoa avisa isso.
+
 ## 10e. Resumo para explicar no grupo (como apostar)
 1. Abra o site e clique em **Apostar** (no topo ou na capa). Primeira vez: **Criar conta** (nome completo, WhatsApp, e-mail, senha).
 2. Em **Bolões disponíveis** (Minha área), escolha o bolão → **Ver e participar** → cotas → pague pelo PIX e envie o comprovante.

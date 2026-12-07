@@ -267,9 +267,15 @@ async function main() {
     // Autoatendimento (Fase 8): o link do bolão de teste está com a inscrição DESLIGADA; token errado nunca inscreve
     const insc = await chamar(c.headers, 'POST', '/rest/v1/rpc/inscrever_no_bolao', { p_token: TOKEN_BOLAO, p_nome: 'Fulano de Tal', p_whatsapp: '11999990000', p_qtd: 1 })
     const inscJson = json(insc) as { ok?: boolean } | null
-    ok(insc.status === 200 && inscJson?.ok === false, 'inscrição pelo link desligado é recusada', `HTTP ${insc.status}`)
     const inscErr = await chamar(c.headers, 'POST', '/rest/v1/rpc/inscrever_no_bolao', { p_token: randomBytes(32).toString('hex'), p_nome: 'Fulano de Tal', p_whatsapp: '11999990000', p_qtd: 1 })
-    ok(inscErr.status === 200 && (json(inscErr) as { ok?: boolean } | null)?.ok === false, 'inscrição com token errado é recusada', `HTTP ${inscErr.status}`)
+    if (c.nome.startsWith('PÚBLICO')) {
+      // Fase 16: visitante sem login não se inscreve (precisa de conta)
+      ok(insc.status >= 400, 'inscrição: visitante sem login não se inscreve (exige conta)', `HTTP ${insc.status}`)
+      ok(inscErr.status >= 400, 'inscrição: visitante sem login com token errado também é barrado', `HTTP ${inscErr.status}`)
+    } else {
+      ok(insc.status === 200 && inscJson?.ok === false, 'inscrição pelo link desligado é recusada', `HTTP ${insc.status}`)
+      ok(inscErr.status === 200 && (json(inscErr) as { ok?: boolean } | null)?.ok === false, 'inscrição com token errado é recusada', `HTTP ${inscErr.status}`)
+    }
     const aum = await chamar(c.headers, 'POST', '/rest/v1/rpc/aumentar_minhas_cotas', { p_token: TOKEN_A, p_bolao: bolaoId, p_nova_qtd: 5 })
     ok(aum.status === 200 && (json(aum) as { ok?: boolean } | null)?.ok === false, 'aumentar cotas fora das condições é recusado', `HTTP ${aum.status}`)
     const aumErr = await chamar(c.headers, 'POST', '/rest/v1/rpc/aumentar_minhas_cotas', { p_token: randomBytes(32).toString('hex'), p_bolao: bolaoId, p_nova_qtd: 5 })

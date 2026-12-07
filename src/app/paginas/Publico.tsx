@@ -57,7 +57,7 @@ export function Publico() {
       ) : boloes.length === 0 ? (
         <div className="vazio card">
           <Simbolo nome="trevo" />
-          <p>Nenhum bolão publicado ainda. Volte em breve: os jogos aparecem aqui assim que forem congelados.</p>
+          <p>Nenhum bolão com jogos publicado ainda. Esta página mostra só os bolões já fechados e congelados (com os jogos). Quer participar de um bolão aberto? Use <Link to="/apostador">Apostar</Link> (ou “Meus bolões”, se já tem conta).</p>
         </div>
       ) : (
         boloes.map((b) => <CartaoBolao key={b.id} b={b} />)

@@ -45,7 +45,7 @@ export function Capa() {
 
       <nav className="botoes-capa" aria-label="Por onde começar">
         {apostador ? (
-          <BotaoLink para="/minha-area" simbolo="trevo" titulo="Bolões disponíveis" legenda="escolher um bolão e apostar" destaque />
+          <BotaoLink para="/minha-area" simbolo="trevo" titulo="Meus bolões" legenda="suas cotas e bolões abertos" destaque />
         ) : (
           <BotaoLink para="/apostador" simbolo="trevo" titulo="Apostar" legenda="entrar ou criar conta" destaque />
         )}
@@ -69,7 +69,7 @@ export function Capa() {
           </li>
           <li>
             <strong>Escolha um bolão</strong>
-            Em “Bolões disponíveis” aparecem os bolões que o organizador abriu. Clique em <em>Ver e participar</em>.
+            Em “Meus bolões” aparecem os bolões que o organizador abriu. Clique em <em>Ver e participar</em>. Para entrar num bolão é preciso ter conta.
           </li>
           <li>
             <strong>Escolha as cotas e pague</strong>
@@ -77,7 +77,7 @@ export function Capa() {
           </li>
           <li>
             <strong>Aguarde a confirmação</strong>
-            A cota só vale depois que o organizador confirma o seu pagamento. Acompanhe tudo em “Minha área”, mesmo se limpar o navegador: basta entrar de novo.
+            A cota só vale depois que o organizador confirma o seu pagamento. Acompanhe tudo em “Meus bolões”, mesmo se limpar o navegador: basta entrar de novo. Os <strong>jogos (as dezenas)</strong> só aparecem depois que o organizador fecha as inscrições e congela o bolão.
           </li>
         </ol>
 

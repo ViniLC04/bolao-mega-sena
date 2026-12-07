@@ -87,6 +87,31 @@ export async function vincularMinhaConta(tokenPessoal: string): Promise<string |
   return r?.ok ? null : (r?.erro ?? 'Não consegui vincular agora.')
 }
 
+/**
+ * Liga à conta logada os links pessoais guardados NESTE aparelho (inscrições feitas antes de criar a conta).
+ * Erros são ignorados: o link pessoal continua valendo e dá para ligar depois. Devolve quantos foram ligados.
+ */
+export async function vincularLinksDoAparelho(): Promise<number> {
+  let tokens: string[] = []
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && k.startsWith('bolao-meu-link-')) {
+        const v = localStorage.getItem(k)
+        if (v && /^[0-9a-f]{64}$/.test(v)) tokens.push(v)
+      }
+    }
+  } catch {
+    return 0
+  }
+  tokens = [...new Set(tokens)]
+  let ligados = 0
+  for (const t of tokens) {
+    if ((await vincularMinhaConta(t)) === null) ligados++
+  }
+  return ligados
+}
+
 export interface BolaoListado {
   bolao_id: string
   nome: string

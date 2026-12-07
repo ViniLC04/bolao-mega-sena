@@ -49,6 +49,11 @@ export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token
           Via do recibo: <strong>{l.via_entregue ? 'entregue ✓' : 'ainda não entregue'}</strong>
         </li>
       </ul>
+      {l.status === 'aberto' && (
+        <p className="aviso pequeno">
+          As suas cotas estão registradas. Os <strong>jogos (as dezenas)</strong> só aparecem aqui depois que o organizador fechar as inscrições{l.inscricoes_ate ? ` (previsto para ${formatarDataHoraSP(l.inscricoes_ate)})` : ''} e congelar o bolão.
+        </p>
+      )}
       {l.status === 'aberto' && <PagamentoPix l={l} token={token} aoMudar={aoMudar} />}
       {congelado && l.hash && (
         <p className="muted pequeno" style={{ wordBreak: 'break-all' }}>

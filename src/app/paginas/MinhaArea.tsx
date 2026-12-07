@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { carregarBoloesListados, carregarMinhasParticipacoes, perfilDaConta, salvarPerfil, type BolaoListado, type ParticipacaoDaConta } from '../../data/apostador'
+import { carregarBoloesListados, carregarMinhasParticipacoes, perfilDaConta, salvarPerfil, vincularLinksDoAparelho, type BolaoListado, type ParticipacaoDaConta } from '../../data/apostador'
 import { useAuth } from '../auth'
 import { Cartao } from '../CartaoParticipacao'
 import { formatarDataHoraSP, formatarReais } from '../formato'
@@ -120,7 +120,8 @@ export function MinhaArea() {
   useEffect(() => {
     if (!logado) return
     let vivo = true
-    void Promise.all([carregarMinhasParticipacoes(), carregarBoloesListados()]).then(([r, l]) => {
+    // primeiro liga as inscrições feitas neste aparelho antes de existir a conta; depois carrega tudo
+    void vincularLinksDoAparelho().then(() => Promise.all([carregarMinhasParticipacoes(), carregarBoloesListados()])).then(([r, l]) => {
       if (!vivo) return
       setLinhas(r.linhas)
       setErro(r.erro ?? l.erro)
@@ -136,7 +137,7 @@ export function MinhaArea() {
 
   return (
     <div>
-      <h1>Minha área</h1>
+      <h1>Meus bolões</h1>
       <p className="muted pequeno">
         Conta: <strong>{sessao.user.email}</strong>{' '}
         <button type="button" className="secundario pequeno" onClick={() => void sair()}>
@@ -148,18 +149,21 @@ export function MinhaArea() {
         <p className="muted">Carregando…</p>
       ) : (
         <>
-          <BoloesParaParticipar listados={listados.filter((b) => !linhas.some((l) => l.bolao_id === b.bolao_id))} />
+          {linhas.length === 0 && <BoloesParaParticipar listados={listados.filter((b) => !linhas.some((l) => l.bolao_id === b.bolao_id))} />}
           <h2 style={{ marginTop: 20 }}>Minhas participações</h2>
           {linhas.length === 0 ? (
             <section className="card">
               <p>
-                Você ainda não participa de nenhum bolão. Escolha um em “Bolões disponíveis” acima, ou abra o <strong>link do bolão</strong> ou o seu <strong>link pessoal</strong> (o que começa com <code>#/p/</code>) com a conta aberta: ele é ligado automaticamente.
+                Você ainda não participa de nenhum bolão. Escolha um em “Bolões disponíveis” acima, ou abra o <strong>link do bolão</strong> e clique em “Quero participar”.
               </p>
-              <p className="muted pequeno">Perdeu o link pessoal? Peça ao organizador do bolão.</p>
+              <p className="muted pequeno">
+                Já se inscreveu antes de criar a conta? Abra o seu <strong>link pessoal</strong> (o que começa com <code>#/p/</code>) com a conta aberta: ele é ligado automaticamente. Perdeu o link? Peça ao organizador.
+              </p>
             </section>
           ) : (
             linhas.map((l) => <Cartao key={l.bolao_id + l.link_token} l={l} token={l.link_token} aoMudar={() => setVersao((v) => v + 1)} />)
           )}
+          {linhas.length > 0 && <BoloesParaParticipar listados={listados.filter((b) => !linhas.some((l) => l.bolao_id === b.bolao_id))} />}
         </>
       )}
       <div style={{ marginTop: 20 }}>

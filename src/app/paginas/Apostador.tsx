@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { criarConta, entrarApostador } from '../../data/apostador'
 import { useAuth } from '../auth'
 
 /** Entrar ou criar conta de apostador (e-mail + senha). A conta mostra o histórico de cotas e bolões da pessoa. */
 export function Apostador() {
   const { carregando, sessao, adm } = useAuth()
+  // quem veio da página de um bolão volta para ele depois de entrar (só endereços de bolão são aceitos)
+  const pedido = (useLocation().state as { voltar?: string } | null)?.voltar
+  const destino = typeof pedido === 'string' && /^\/b\/[0-9a-f]{64}$/.test(pedido) ? pedido : '/minha-area'
   const [modo, setModo] = useState<'entrar' | 'criar'>('entrar')
   const [nome, setNome] = useState('')
   const [zap, setZap] = useState('')
@@ -16,7 +19,7 @@ export function Apostador() {
   const [aviso, setAviso] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
 
-  if (!carregando && sessao && !adm) return <Navigate to="/minha-area" replace />
+  if (!carregando && sessao && !adm) return <Navigate to={destino} replace />
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -34,6 +37,7 @@ export function Apostador() {
   return (
     <div style={{ maxWidth: 460, margin: '0 auto' }}>
       <h1>Sou apostador</h1>
+      {destino !== '/minha-area' && <p className="aviso">Para participar do bolão você precisa de uma conta: entre ou crie a sua. Depois você volta direto para o bolão.</p>}
       <p className="muted">Entre ou crie a sua conta para escolher um bolão e apostar, e para ver as suas cotas e os bolões de que você participa.</p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         <button type="button" className={modo === 'entrar' ? 'primario' : 'secundario'} onClick={() => setModo('entrar')}>
