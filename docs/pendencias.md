@@ -24,6 +24,9 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 - Muda a decisão da Fase 6: o link do bolão deixou de mostrar primeiros nomes a quem só tem o link. Nomes (primeiro nome + cotas) só para conta logada com pagamento confirmado no bolão; os demais veem só totais de cotas.
 - Se o participante ainda não pagou (ADM não confirmou), não vê a lista até a confirmação.
 
+## Fase 18 (sem nomes) — decisão
+- Substitui a lista de primeiros nomes da Fase 17 por lista anônima. A maior participação e a média aparecem sem dizer de quem; com poucos apostadores, dá para deduzir quem é (aceito).
+
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |
 |---|---|---|---|

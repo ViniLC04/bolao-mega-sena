@@ -255,11 +255,11 @@ async function main() {
     } else {
       ok(detSem.status === 200 && detSem.texto.trim() === 'null', 'detalhe do bolão: conta que não participa recebe nada', `HTTP ${detSem.status} ${detSem.texto.slice(0, 60)}`)
     }
-    const lpn = await chamar(c.headers, 'POST', '/rest/v1/rpc/lista_primeiros_nomes', { p_bolao: bolaoId })
-    ok(lpn.status >= 400, 'lista_primeiros_nomes() não é chamável de fora', `HTTP ${lpn.status}`)
+    const lpn = await chamar(c.headers, 'POST', '/rest/v1/rpc/lista_anonima', { p_bolao: bolaoId })
+    ok(lpn.status >= 400, 'lista_anonima() não é chamável de fora', `HTTP ${lpn.status}`)
     const lbRes = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao', { p_token: TOKEN_BOLAO })
     const lbResJson = json(lbRes) as { cotas_vendidas: number }[] | null
-    ok(lbRes.status === 200 && Array.isArray(lbResJson) && lbResJson.length === 1 && lbResJson[0].cotas_vendidas === 2 && !/(PESSOA|SECRETA|OUTRA|contato)/.test(lbRes.texto), 'link do bolão: o resumo traz só totais', `HTTP ${lbRes.status}`)
+    ok(lbRes.status === 200 && Array.isArray(lbResJson) && lbResJson.length === 1 && lbResJson[0].cotas_vendidas === 2 && typeof (lbResJson[0] as { n_apostadores?: number }).n_apostadores === 'number' && typeof (lbResJson[0] as { maior_qtd?: number }).maior_qtd === 'number' && !/(PESSOA|SECRETA|OUTRA|contato)/.test(lbRes.texto), 'link do bolão: o resumo traz só totais', `HTTP ${lbRes.status}`)
     const lbJogos = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_jogos', { p_token: TOKEN_BOLAO })
     ok(lbJogos.status === 200 && lbJogos.texto.trim() === '[]', 'link do bolão: não mostra jogos de bolão em rascunho', `HTTP ${lbJogos.status}`)
     for (const fn of ['publico_bolao', 'publico_bolao_participantes', 'publico_bolao_jogos']) {
@@ -324,17 +324,17 @@ async function main() {
 
       // Fase 17: conta ligada a uma participação confirmada vê quem está no bolão (só primeiro nome)
       const part = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_participantes', { p_token: TOKEN_BOLAO })
-      const partJson = json(part) as { nome: string; qtd: number }[] | null
+      const partJson = json(part) as { rotulo: string; qtd: number; minha: boolean }[] | null
       ok(
-        part.status === 200 && Array.isArray(partJson) && partJson.length === 2 && partJson.every((x) => /^RLS( \(\d\))?$/.test(x.nome)) && !/(PESSOA|SECRETA|OUTRA|contato)/.test(part.texto),
-        'participante: vê só o primeiro nome e as cotas dos outros (sem sobrenome nem contato)',
+        part.status === 200 && Array.isArray(partJson) && partJson.length === 2 && partJson.every((x) => /^Apostador \d+$/.test(x.rotulo)) && partJson.filter((x) => x.minha).length === 1 && !/(RLS|PESSOA|SECRETA|OUTRA|contato)/.test(part.texto),
+        'participante: vê lista anônima (Apostador N, uma linha "minha"), nenhum nome',
         `HTTP ${part.status} ${part.texto.slice(0, 80)}`,
       )
       const det = await chamar(c.headers, 'POST', '/rest/v1/rpc/detalhe_do_meu_bolao', { p_bolao: bolaoId })
       const detJson = json(det) as { participantes?: unknown[]; cotas_vendidas?: number } | null
       ok(
-        det.status === 200 && !!detJson && detJson.participantes?.length === 2 && detJson.cotas_vendidas === 2 && !/(PESSOA|SECRETA|OUTRA|contato)/.test(det.texto),
-        'participante: detalhe do bolão traz status, totais e primeiros nomes',
+        det.status === 200 && !!detJson && detJson.participantes?.length === 2 && detJson.cotas_vendidas === 2 && !/(RLS|PESSOA|SECRETA|OUTRA|contato)/.test(det.texto),
+        'participante: detalhe do bolão traz status, totais e lista anônima',
         `HTTP ${det.status} ${det.texto.slice(0, 80)}`,
       )
       const partErr = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_participantes', { p_token: randomBytes(32).toString('hex') })

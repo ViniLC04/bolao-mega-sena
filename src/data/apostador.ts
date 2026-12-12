@@ -138,7 +138,7 @@ export interface DetalheDoBolao {
   inscricoes_ate: string | null
   cotas_vendidas: number
   cotas_pagas: number
-  participantes: { nome: string; qtd: number }[]
+  participantes: { rotulo: string; qtd: number; qtd_paga: number; minha: boolean }[]
 }
 
 /** Quem está no bolão (primeiro nome + cotas) e o status — só para quem participa com pagamento confirmado. */

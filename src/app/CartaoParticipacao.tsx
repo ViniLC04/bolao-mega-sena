@@ -3,7 +3,7 @@ import { carregarDetalheDoBolao, type DetalheDoBolao } from '../data/apostador'
 import { carregarMeusJogos, type JogoPublico, type MinhaParticipacaoLinha } from '../data/publico'
 import { ChancesBolao } from './ChancesBolao'
 import { ConferenciaBolao } from './Conferencia'
-import { formatarDataHoraSP, formatarReais } from './formato'
+import { formatarDataHoraSP, formatarPct, formatarReais } from './formato'
 import { PagamentoPix } from './PagamentoPix'
 
 const dezenaTexto = (d: number) => String(d).padStart(2, '0')
@@ -24,6 +24,8 @@ function QuemEstaNoBolao({ bolaoId }: { bolaoId: string }) {
     }
     setAberto(!aberto)
   }
+
+  const base = d ? (d.n_cotas ?? d.cotas_vendidas) : 0
 
   return (
     <div style={{ margin: '8px 0' }}>
@@ -48,12 +50,13 @@ function QuemEstaNoBolao({ bolaoId }: { bolaoId: string }) {
               </p>
               <ul className="lista-simples">
                 {d.participantes.map((p) => (
-                  <li key={p.nome}>
-                    <strong>{p.nome}</strong>: {p.qtd} cota(s)
+                  <li key={p.rotulo} style={p.minha ? { fontWeight: 700 } : undefined}>
+                    {p.minha ? 'Você' : p.rotulo}: {p.qtd} cota(s) ({formatarPct(base > 0 ? p.qtd / base : 0, 1)}) ·{' '}
+                    {p.qtd_paga >= p.qtd ? 'pago ✓' : `${p.qtd_paga} de ${p.qtd} paga(s)`}
                   </li>
                 ))}
               </ul>
-              <p className="muted pequeno">Aparecem só o primeiro nome e as cotas de quem já pagou.</p>
+              <p className="muted pequeno">Por privacidade, os nomes não aparecem: só as cotas de quem já pagou.</p>
             </>
           )}
         </div>
@@ -93,7 +96,7 @@ export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token
       </p>
       <ul className="lista-simples">
         <li>
-          Suas cotas: <strong>{l.qtd}</strong>{l.n_cotas !== null && <> de {l.n_cotas}</>}
+          Suas cotas: <strong>{l.qtd}</strong>{l.n_cotas !== null && <> de {l.n_cotas} ({formatarPct(l.n_cotas > 0 ? l.qtd / l.n_cotas : 0, 1)} do bolão)</>}
           {l.cota_cent !== null && <> (valor por cota: {formatarReais(l.cota_cent)})</>}
         </li>
         <li>

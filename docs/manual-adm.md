@@ -132,6 +132,12 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 - **Quem participa** do bolão (conta aberta e pagamento confirmado de pelo menos 1 cota, ou cota lançada por você) vê, em **Meus bolões → Ver quem está no bolão**, o **primeiro nome e as cotas** de cada pessoa que já pagou, mais a situação do bolão.
 - **Todos os outros** (bolão listado, quem só tem o link, visitantes) veem **só a quantidade de cotas**, sem nomes, mesmo com o bolão aberto. Sobrenome, WhatsApp e quem pagou continuam só com você.
 
+## 10h. Sem nomes (Fase 18)
+
+- Rode uma vez `supabase/migrations/015_sem_nomes_painel.sql`.
+- **Nenhum nome de apostador aparece** para ninguém (nem em bolão público). Quem participa vê "Apostador 1, 2…" com cotas, % do bolão e pagamento, e a própria linha como "Você". Os demais veem só o painel de totais: cotas pagas e a pagar, arrecadado, falta receber, falta vender, nº de apostadores, média de cotas e maior participação.
+- Os nomes continuam só na sua tela de Participantes.
+
 ## 10e. Resumo para explicar no grupo (como apostar)
 1. Abra o site e clique em **Apostar** (no topo ou na capa). Primeira vez: **Criar conta** (nome completo, WhatsApp, e-mail, senha).
 2. Em **Bolões disponíveis** (Minha área), escolha o bolão → **Ver e participar** → cotas → pague pelo PIX e envie o comprovante.

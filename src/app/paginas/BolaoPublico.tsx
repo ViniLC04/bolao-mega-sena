@@ -274,37 +274,60 @@ export function BolaoPublico() {
         </section>
       </div>
 
-      <h2>Quem está no bolão</h2>
+      <div className="grade" style={{ marginTop: 14 }}>
+        <section className="card">
+          <h2>Pagamentos</h2>
+          <p className="grande">
+            {formatarInteiro(resumo.cotas_pagas)} de {formatarInteiro(resumo.cotas_vendidas)}
+          </p>
+          <p className="muted pequeno">
+            cotas pagas · faltam pagar <strong>{formatarInteiro(Math.max(0, resumo.cotas_vendidas - resumo.cotas_pagas))}</strong> (
+            {formatarPct(resumo.cotas_vendidas > 0 ? resumo.cotas_pagas / resumo.cotas_vendidas : 0, 0)} pagas)
+          </p>
+        </section>
+        <section className="card">
+          <h2>Apostadores</h2>
+          <p className="grande">{formatarInteiro(resumo.n_apostadores)}</p>
+          <p className="muted pequeno">
+            {resumo.n_apostadores > 0 && (
+              <>
+                Média de {(resumo.cotas_vendidas / resumo.n_apostadores).toFixed(1).replace('.', ',')} cota(s) por pessoa · maior participação:{' '}
+                {formatarPct((n ?? resumo.cotas_vendidas) > 0 ? resumo.maior_qtd / (n ?? resumo.cotas_vendidas) : 0, 1)} do bolão
+              </>
+            )}
+          </p>
+        </section>
+      </div>
+
+      <h2>Apostadores (sem nomes)</h2>
       {gente.length === 0 ? (
         <p className="muted">
-          Os nomes só aparecem para quem participa deste bolão (com a conta aberta e o pagamento confirmado).
-          {resumo.cotas_vendidas > 0 && <> Cotas já apostadas até agora: <strong>{formatarInteiro(resumo.cotas_vendidas)}</strong>.</>}
+          Por privacidade, nenhum nome aparece. A lista de cotas por apostador (também sem nomes) é mostrada só a quem participa deste bolão, com a conta aberta e o pagamento confirmado.
         </p>
       ) : (
         <div className="card tabela-rolavel">
           <table>
             <thead>
               <tr>
-                <th>Participante</th>
+                <th>Apostador</th>
                 <th>Cotas</th>
                 <th>{aberto ? 'Parte até agora' : 'Parte do bolão'}</th>
+                <th>Pagamento</th>
               </tr>
             </thead>
             <tbody>
               {gente.map((p) => (
-                <tr key={p.nome}>
-                  <td>
-                    <strong>{p.nome}</strong>
-                  </td>
+                <tr key={p.rotulo} style={p.minha ? { fontWeight: 700 } : undefined}>
+                  <td>{p.minha ? 'Você' : p.rotulo}</td>
                   <td>{formatarInteiro(p.qtd)}</td>
                   <td>{formatarPct((n ?? resumo.cotas_vendidas) > 0 ? p.qtd / (n ?? resumo.cotas_vendidas) : 0, 1)}</td>
+                  <td>{p.qtd_paga >= p.qtd ? 'pago ✓' : `${p.qtd_paga} de ${p.qtd} pagas`}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="muted pequeno">Por privacidade, aparece só o primeiro nome de cada pessoa.</p>
 
       <h2>Jogos</h2>
       {!congelado ? (

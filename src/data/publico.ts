@@ -48,12 +48,19 @@ export interface ResumoBolaoPorLink {
   autoinscricao: boolean
   max_cotas_pessoa: number
   descricao: string | null
+  /** pessoas com cota paga ou lançada pelo ADM (sem dizer quem) */
+  n_apostadores: number
+  /** cotas da maior participação (sem dizer de quem) */
+  maior_qtd: number
 }
 
-/** Quem está no bolão: SÓ o primeiro nome (homônimos numerados) e as cotas. */
+/** Lista anônima, só para quem participa: "Apostador N", cotas e pagamento. Nenhum nome. */
 export interface ParticipanteDoLink {
-  nome: string
+  rotulo: string
   qtd: number
+  qtd_paga: number
+  /** é a linha da própria conta */
+  minha: boolean
 }
 
 /** Tudo do link público de um bolão. Link errado ou desligado = `resumo` nulo. */
