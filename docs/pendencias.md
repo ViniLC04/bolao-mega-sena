@@ -20,6 +20,10 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 ## Fase 16 (inscrição só com conta) — limites conhecidos
 - Inscrições feitas sem conta antes da Fase 16 ficam sem `user_id` até a pessoa abrir o link pessoal logada ou entrar em "Meus bolões" no mesmo aparelho; nada é perdido.
 
+## Fase 17 (lista só para participantes) — decisão
+- Muda a decisão da Fase 6: o link do bolão deixou de mostrar primeiros nomes a quem só tem o link. Nomes (primeiro nome + cotas) só para conta logada com pagamento confirmado no bolão; os demais veem só totais de cotas.
+- Se o participante ainda não pagou (ADM não confirmou), não vê a lista até a confirmação.
+
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |
 |---|---|---|---|

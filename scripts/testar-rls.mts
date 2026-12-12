@@ -246,14 +246,17 @@ async function main() {
     const jg = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_participante_jogos', { p_token: TOKEN_A, p_bolao: bolaoId })
     ok(jg.status === 200 && jg.texto.trim() === '[]', 'link pessoal: não mostra jogos de bolão em rascunho', `HTTP ${jg.status}`)
 
-    // Link público do bolão: só primeiro nome e cotas; token errado não mostra nada
+    // Link público do bolão (Fase 17): quem não participa não vê nomes, só os totais
     const lb = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_participantes', { p_token: TOKEN_BOLAO })
-    const lbJson = json(lb) as { nome: string; qtd: number }[] | null
-    ok(
-      lb.status === 200 && Array.isArray(lbJson) && lbJson.length === 2 && lbJson.every((x) => /^RLS( \(\d\))?$/.test(x.nome)) && !/(PESSOA|SECRETA|OUTRA|contato)/.test(lb.texto),
-      'link do bolão: só o primeiro nome e as cotas (sem sobrenome nem contato)',
-      `HTTP ${lb.status} ${lb.texto.slice(0, 80)}`,
-    )
+    ok(lb.status === 200 && lb.texto.trim() === '[]', 'link do bolão: quem não participa não vê nenhum nome', `HTTP ${lb.status} ${lb.texto.slice(0, 80)}`)
+    const detSem = await chamar(c.headers, 'POST', '/rest/v1/rpc/detalhe_do_meu_bolao', { p_bolao: bolaoId })
+    if (c.nome.startsWith('PÚBLICO')) {
+      ok(detSem.status >= 400, 'detalhe do bolão: visitante sem login é barrado', `HTTP ${detSem.status}`)
+    } else {
+      ok(detSem.status === 200 && detSem.texto.trim() === 'null', 'detalhe do bolão: conta que não participa recebe nada', `HTTP ${detSem.status} ${detSem.texto.slice(0, 60)}`)
+    }
+    const lpn = await chamar(c.headers, 'POST', '/rest/v1/rpc/lista_primeiros_nomes', { p_bolao: bolaoId })
+    ok(lpn.status >= 400, 'lista_primeiros_nomes() não é chamável de fora', `HTTP ${lpn.status}`)
     const lbRes = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao', { p_token: TOKEN_BOLAO })
     const lbResJson = json(lbRes) as { cotas_vendidas: number }[] | null
     ok(lbRes.status === 200 && Array.isArray(lbResJson) && lbResJson.length === 1 && lbResJson[0].cotas_vendidas === 2 && !/(PESSOA|SECRETA|OUTRA|contato)/.test(lbRes.texto), 'link do bolão: o resumo traz só totais', `HTTP ${lbRes.status}`)
@@ -318,6 +321,24 @@ async function main() {
       const lista = await chamar(c.headers, 'POST', '/rest/v1/rpc/minhas_participacoes', {})
       const listaJson = json(lista)
       ok(Array.isArray(listaJson) && listaJson.length === 1 && (listaJson[0] as { link_token?: string }).link_token === TOKEN_A, 'conta: lista só a participação vinculada')
+
+      // Fase 17: conta ligada a uma participação confirmada vê quem está no bolão (só primeiro nome)
+      const part = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_participantes', { p_token: TOKEN_BOLAO })
+      const partJson = json(part) as { nome: string; qtd: number }[] | null
+      ok(
+        part.status === 200 && Array.isArray(partJson) && partJson.length === 2 && partJson.every((x) => /^RLS( \(\d\))?$/.test(x.nome)) && !/(PESSOA|SECRETA|OUTRA|contato)/.test(part.texto),
+        'participante: vê só o primeiro nome e as cotas dos outros (sem sobrenome nem contato)',
+        `HTTP ${part.status} ${part.texto.slice(0, 80)}`,
+      )
+      const det = await chamar(c.headers, 'POST', '/rest/v1/rpc/detalhe_do_meu_bolao', { p_bolao: bolaoId })
+      const detJson = json(det) as { participantes?: unknown[]; cotas_vendidas?: number } | null
+      ok(
+        det.status === 200 && !!detJson && detJson.participantes?.length === 2 && detJson.cotas_vendidas === 2 && !/(PESSOA|SECRETA|OUTRA|contato)/.test(det.texto),
+        'participante: detalhe do bolão traz status, totais e primeiros nomes',
+        `HTTP ${det.status} ${det.texto.slice(0, 80)}`,
+      )
+      const partErr = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao_participantes', { p_token: randomBytes(32).toString('hex') })
+      ok(partErr.status === 200 && partErr.texto.trim() === '[]', 'participante: token de outro bolão não mostra nomes')
 
       const ren2 = await chamar(c.headers, 'POST', '/rest/v1/rpc/renomear_bolao', { p_bolao: bolaoId, p_nome: 'Invasor' })
       ok(ren2.status >= 400, 'renomear: conta comum (não ADM) não renomeia', `HTTP ${ren2.status}`)

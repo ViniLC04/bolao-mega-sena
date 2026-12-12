@@ -276,7 +276,10 @@ export function BolaoPublico() {
 
       <h2>Quem está no bolão</h2>
       {gente.length === 0 ? (
-        <p className="muted">Ainda não há participantes neste bolão.</p>
+        <p className="muted">
+          Os nomes só aparecem para quem participa deste bolão (com a conta aberta e o pagamento confirmado).
+          {resumo.cotas_vendidas > 0 && <> Cotas já apostadas até agora: <strong>{formatarInteiro(resumo.cotas_vendidas)}</strong>.</>}
+        </p>
       ) : (
         <div className="card tabela-rolavel">
           <table>

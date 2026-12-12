@@ -132,6 +132,22 @@ export async function carregarBoloesListados(): Promise<{ boloes: BolaoListado[]
   return { boloes: (data ?? []) as BolaoListado[], erro: null }
 }
 
+export interface DetalheDoBolao {
+  status: string
+  n_cotas: number | null
+  inscricoes_ate: string | null
+  cotas_vendidas: number
+  cotas_pagas: number
+  participantes: { nome: string; qtd: number }[]
+}
+
+/** Quem está no bolão (primeiro nome + cotas) e o status — só para quem participa com pagamento confirmado. */
+export async function carregarDetalheDoBolao(bolaoId: string): Promise<{ detalhe: DetalheDoBolao | null; erro: string | null }> {
+  const { data, error } = await supabase.rpc('detalhe_do_meu_bolao', { p_bolao: bolaoId })
+  if (error) return { detalhe: null, erro: 'Não consegui carregar agora. Tente de novo.' }
+  return { detalhe: (data ?? null) as DetalheDoBolao | null, erro: null }
+}
+
 export async function carregarMinhasParticipacoes(): Promise<{ linhas: ParticipacaoDaConta[]; erro: string | null }> {
   const { data, error } = await supabase.rpc('minhas_participacoes')
   if (error) return { linhas: [], erro: 'Não consegui carregar agora. Tente de novo.' }

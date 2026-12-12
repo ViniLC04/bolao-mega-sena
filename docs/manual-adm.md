@@ -126,6 +126,12 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 - **Quem já se inscreveu antes não perde nada:** o link pessoal continua funcionando sem login (cotas, PIX, comprovante, aumentar cotas). Ao entrar em **Meus bolões**, o app liga à conta as inscrições feitas naquele mesmo aparelho; se for outro aparelho, a pessoa abre o link pessoal logada (você reenvia em **Participantes**).
 - O botão do menu para quem está logado chama-se **Meus bolões** (cotas dele e bolões abertos). Os **jogos** só aparecem depois que você fecha as inscrições e congela o bolão; o cartão da pessoa avisa isso.
 
+## 10g. Quem vê quem apostou (Fase 17)
+
+- Rode uma vez `supabase/migrations/014_participantes_so_para_participantes.sql`.
+- **Quem participa** do bolão (conta aberta e pagamento confirmado de pelo menos 1 cota, ou cota lançada por você) vê, em **Meus bolões → Ver quem está no bolão**, o **primeiro nome e as cotas** de cada pessoa que já pagou, mais a situação do bolão.
+- **Todos os outros** (bolão listado, quem só tem o link, visitantes) veem **só a quantidade de cotas**, sem nomes, mesmo com o bolão aberto. Sobrenome, WhatsApp e quem pagou continuam só com você.
+
 ## 10e. Resumo para explicar no grupo (como apostar)
 1. Abra o site e clique em **Apostar** (no topo ou na capa). Primeira vez: **Criar conta** (nome completo, WhatsApp, e-mail, senha).
 2. Em **Bolões disponíveis** (Minha área), escolha o bolão → **Ver e participar** → cotas → pague pelo PIX e envie o comprovante.

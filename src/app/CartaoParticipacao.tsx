@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { carregarDetalheDoBolao, type DetalheDoBolao } from '../data/apostador'
 import { carregarMeusJogos, type JogoPublico, type MinhaParticipacaoLinha } from '../data/publico'
 import { ChancesBolao } from './ChancesBolao'
 import { ConferenciaBolao } from './Conferencia'
@@ -6,6 +7,60 @@ import { formatarDataHoraSP, formatarReais } from './formato'
 import { PagamentoPix } from './PagamentoPix'
 
 const dezenaTexto = (d: number) => String(d).padStart(2, '0')
+
+/** Lista de quem está no bolão e status — só aparece para quem participa (conta logada, pagamento confirmado). */
+function QuemEstaNoBolao({ bolaoId }: { bolaoId: string }) {
+  const [aberto, setAberto] = useState(false)
+  const [d, setD] = useState<DetalheDoBolao | null>(null)
+  const [carregado, setCarregado] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+
+  async function alternar() {
+    if (!aberto && !carregado) {
+      const r = await carregarDetalheDoBolao(bolaoId)
+      setD(r.detalhe)
+      setErro(r.erro)
+      setCarregado(r.erro === null)
+    }
+    setAberto(!aberto)
+  }
+
+  return (
+    <div style={{ margin: '8px 0' }}>
+      <button type="button" className="secundario" onClick={() => void alternar()}>
+        {aberto ? 'Esconder quem está no bolão' : 'Ver quem está no bolão'}
+      </button>
+      {aberto && (
+        <div style={{ marginTop: 8 }}>
+          {erro && <p className="erro">{erro}</p>}
+          {carregado && !d && (
+            <p className="muted pequeno">
+              Esta lista aparece para quem participa do bolão, depois que o pagamento é confirmado e com a sua conta aberta (entre pelo menu “Meus bolões”).
+            </p>
+          )}
+          {d && (
+            <>
+              <p className="pequeno">
+                Situação: <strong>{d.status === 'congelado' ? 'jogos congelados' : 'inscrições abertas'}</strong>
+                {d.inscricoes_ate && d.status === 'aberto' && <> até {formatarDataHoraSP(d.inscricoes_ate)}</>} · cotas apostadas até agora:{' '}
+                <strong>{d.cotas_vendidas}</strong>
+                {d.n_cotas !== null && <> de {d.n_cotas}</>} · cotas pagas: <strong>{d.cotas_pagas}</strong>
+              </p>
+              <ul className="lista-simples">
+                {d.participantes.map((p) => (
+                  <li key={p.nome}>
+                    <strong>{p.nome}</strong>: {p.qtd} cota(s)
+                  </li>
+                ))}
+              </ul>
+              <p className="muted pequeno">Aparecem só o primeiro nome e as cotas de quem já pagou.</p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 /** Cartão de uma participação (link pessoal e Minha área): cotas, pagamento por PIX, jogos e conferência. */
 export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token: string; aoMudar: () => void }) {
@@ -55,6 +110,7 @@ export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token
         </p>
       )}
       {l.status === 'aberto' && <PagamentoPix l={l} token={token} aoMudar={aoMudar} />}
+      <QuemEstaNoBolao bolaoId={l.bolao_id} />
       {congelado && l.hash && (
         <p className="muted pequeno" style={{ wordBreak: 'break-all' }}>
           Impressão digital (SHA-256) dos jogos: <code>{l.hash}</code>
