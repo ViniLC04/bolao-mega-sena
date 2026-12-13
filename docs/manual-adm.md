@@ -126,6 +126,13 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 - **Quem já se inscreveu antes não perde nada:** o link pessoal continua funcionando sem login (cotas, PIX, comprovante, aumentar cotas). Ao entrar em **Meus bolões**, o app liga à conta as inscrições feitas naquele mesmo aparelho; se for outro aparelho, a pessoa abre o link pessoal logada (você reenvia em **Participantes**).
 - O botão do menu para quem está logado chama-se **Meus bolões** (cotas dele e bolões abertos). Os **jogos** só aparecem depois que você fecha as inscrições e congela o bolão; o cartão da pessoa avisa isso.
 
+## 10i. Meus jogos recorrentes (Fase 19)
+
+- Rode uma vez `supabase/migrations/016_jogos_recorrentes.sql` (o teste opcional é `supabase/teste_fase19.sql`).
+- No menu, abra **Recorrentes** e cadastre os jogos que você joga todo concurso (6 a 20 dezenas). Dá para dar apelido, alterar, ligar/desligar e remover. Só você vê essa lista.
+- O **Gerador** passa a evitar **toda sena** desses jogos, e também as senas dos bolões já congelados do mesmo concurso (assim o bolão 2 não repete o bolão 1 nem a sua lista). O relatório mostra "Repetidas com seus jogos recorrentes: 0 ✓".
+- Ao **congelar**, o sistema recusa o bolão se algum jogo (mesmo editado à mão) tiver sena igual à de um jogo recorrente ligado. A lista vale na hora do congelamento; mudar a lista não altera bolões já congelados.
+
 ## 10g. Quem vê quem apostou (Fase 17)
 
 - Rode uma vez `supabase/migrations/014_participantes_so_para_participantes.sql`.

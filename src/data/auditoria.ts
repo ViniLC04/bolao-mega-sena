@@ -11,7 +11,7 @@ export interface EventoAuditoria {
   detalhe: Record<string, unknown> | null
 }
 
-export const TABELAS_AUDITADAS = ['bolaos', 'participantes', 'cotas', 'caixinha_mov', 'concursos', 'rules_versions', 'config', 'admins'] as const
+export const TABELAS_AUDITADAS = ['bolaos', 'participantes', 'cotas', 'caixinha_mov', 'jogos_recorrentes', 'concursos', 'rules_versions', 'config', 'admins'] as const
 
 const POR_PAGINA = 50
 

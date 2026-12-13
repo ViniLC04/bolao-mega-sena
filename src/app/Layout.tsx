@@ -9,6 +9,7 @@ const ITENS = [
   { to: '/simulador', rotulo: 'Simulador' },
   { to: '/concursos', rotulo: 'Concursos' },
   { to: '/gerador', rotulo: 'Gerador' },
+  { to: '/recorrentes', rotulo: 'Recorrentes' },
   { to: '/boloes', rotulo: 'Bolões' },
   { to: '/participantes', rotulo: 'Participantes' },
   { to: '/estatisticas', rotulo: 'Estatísticas' },

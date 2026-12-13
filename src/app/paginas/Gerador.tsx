@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { anexarJogosAoBolao, salvarRascunho } from '../../data/boloes'
 import { carregarConcursos, carregarViradas, type ConcursoResumo } from '../../data/concursos'
 import { carregarJogosOutrosBoloes, type JogosOutros } from '../../data/jogos'
+import { carregarRecorrentes, dezenasAtivas } from '../../data/recorrentes'
+import { senasDoJogo } from '../../engine/recorrentes'
 import { AVISO_RESTRICAO, type JogoGerado, type Premissas, type Relatorio, type ResultadoGeracao } from '../../engine/gerador'
 import { filtrarPeriodo, mascarasDe, sugestaoSoma } from '../../engine/historico'
 import { ChanceExpansivel } from '../Chance'
@@ -86,6 +88,7 @@ export function Gerador() {
   const [historico, setHistorico] = useState<ConcursoResumo[] | null>(null)
   const [viradas, setViradas] = useState<number[]>([])
   const [outros, setOutros] = useState<JogosOutros | null>(null)
+  const [recorrentes, setRecorrentes] = useState<number[][] | null>(null)
   const [erroDados, setErroDados] = useState<string | null>(null)
 
   const [form, setForm] = useState<FormPremissas>(FORM_PADRAO)
@@ -98,9 +101,10 @@ export function Gerador() {
   useEffect(() => {
     let vivo = true
     void (async () => {
-      const [c, v, o] = await Promise.all([carregarConcursos(), carregarViradas(), carregarJogosOutrosBoloes(concursoAlvo)])
+      const [c, v, o, rc] = await Promise.all([carregarConcursos(), carregarViradas(), carregarJogosOutrosBoloes(concursoAlvo), carregarRecorrentes()])
       if (!vivo) return
-      setErroDados(c.erro ?? v.erro ?? o.erro)
+      setErroDados(c.erro ?? v.erro ?? o.erro ?? rc.erro)
+      setRecorrentes(rc.erro ? null : dezenasAtivas(rc.jogos))
       setHistorico(c.erro ? null : c.concursos)
       setViradas(v.numeros)
       setOutros(o.erro ? null : o.dados)
@@ -133,7 +137,7 @@ export function Gerador() {
   const ocupado = estado.status === 'gerando'
   const jogosTravados = atual ? atual.jogos.filter((j) => j.travado) : []
 
-  function montarEntrada(): { premissas: ReturnType<typeof deFormPremissas>['premissas']; contexto: { jogosOutrosBoloes: number[][]; historico?: ReturnType<typeof mascarasDe> } } | null {
+  function montarEntrada(): { premissas: ReturnType<typeof deFormPremissas>['premissas']; contexto: { jogosOutrosBoloes: number[][]; jogosRecorrentes: number[][]; historico?: ReturnType<typeof mascarasDe> } } | null {
     const lista: string[] = []
     if (dependeDoPeriodo(form) && periodo.erro) lista.push(periodo.erro)
     const r = deFormPremissas(form, periodo.hist)
@@ -141,10 +145,11 @@ export function Gerador() {
     const sem = Number(semente)
     if (!Number.isInteger(sem) || sem < 0) lista.push('Semente: use um número inteiro (ela permite repetir exatamente a mesma geração).')
     setErros(lista)
+    if (recorrentes === null) lista.push('Não consegui ler seus jogos recorrentes; recarregue a página antes de gerar (eles não podem ser ignorados).')
     if (lista.length > 0 || !historico) return null
     return {
       premissas: r.premissas,
-      contexto: { jogosOutrosBoloes: outros?.jogos ?? [], historico: r.premissas.historico ? mascarasDe(periodo.hist) : undefined },
+      contexto: { jogosOutrosBoloes: outros?.jogos ?? [], jogosRecorrentes: recorrentes ?? [], historico: r.premissas.historico ? mascarasDe(periodo.hist) : undefined },
     }
   }
 
@@ -250,6 +255,12 @@ export function Gerador() {
           <p>
             Bolões do concurso {concursoAlvo}: <strong>{outros.congelados}</strong> congelado(s) com <strong>{formatarInteiro(outros.jogos.length)}</strong> jogo(s)
             {outros.rascunhos > 0 && ` e ${outros.rascunhos} rascunho(s)`}. As combinações dos congelados <strong>nunca</strong> se repetem aqui.
+          </p>
+        )}
+        {recorrentes !== null && (
+          <p>
+            Seus jogos recorrentes: <strong>{recorrentes.length}</strong> ligado(s), {formatarInteiro(recorrentes.reduce((s, j) => s + senasDoJogo(j.length), 0))} sena(s) que <strong>nunca</strong> saem aqui.{' '}
+            <Link to="/recorrentes">Editar a lista</Link>
           </p>
         )}
       </section>
@@ -469,6 +480,9 @@ function Resultado({ plano, atual, ocupado, aoTrocar, aoTravar }: { plano: Plano
           <li className={r.repetidas === 0 ? 'ok' : 'erro'}>Repetidas dentro do bolão: {formatarInteiro(r.repetidas)} {r.repetidas === 0 ? '✓' : '(precisa ser 0)'}</li>
           <li className={r.repetidasComOutrosBoloes === 0 ? 'ok' : 'erro'}>
             Repetidas com outros bolões: {formatarInteiro(r.repetidasComOutrosBoloes)} {r.repetidasComOutrosBoloes === 0 ? '✓' : '(precisa ser 0)'}
+          </li>
+          <li className={r.repetidasComRecorrentes === 0 ? 'ok' : 'erro'}>
+            Repetidas com seus jogos recorrentes: {formatarInteiro(r.repetidasComRecorrentes)} {r.repetidasComRecorrentes === 0 ? '✓' : '(precisa ser 0)'}
           </li>
           <li>Maior sobreposição entre dois jogos: {r.sobreposicaoMaxima} dezenas iguais</li>
           <li>Maior sobreposição com jogos de outros bolões: {r.sobreposicaoMaximaComOutros} dezenas iguais</li>

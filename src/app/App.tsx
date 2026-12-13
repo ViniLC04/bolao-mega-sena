@@ -29,6 +29,7 @@ const Gerador = carregar(() => import('./paginas/Gerador'), 'Gerador')
 const MinhaParticipacao = carregar(() => import('./paginas/MinhaParticipacao'), 'MinhaParticipacao')
 const Painel = carregar(() => import('./paginas/Painel'), 'Painel')
 const Participantes = carregar(() => import('./paginas/Participantes'), 'Participantes')
+const Recorrentes = carregar(() => import('./paginas/Recorrentes'), 'Recorrentes')
 const Regras = carregar(() => import('./paginas/Regras'), 'Regras')
 const Simulador = carregar(() => import('./paginas/Simulador'), 'Simulador')
 
@@ -86,6 +87,7 @@ export function App() {
               <Route path="simulador" element={<Simulador />} />
               <Route path="concursos" element={<Concursos />} />
               <Route path="gerador" element={<Gerador />} />
+              <Route path="recorrentes" element={<Recorrentes />} />
               <Route path="boloes" element={<Boloes />} />
               <Route path="boloes/:id" element={<BolaoDetalhe />} />
               <Route path="participantes" element={<Participantes />} />

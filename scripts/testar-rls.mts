@@ -255,6 +255,22 @@ async function main() {
     } else {
       ok(detSem.status === 200 && detSem.texto.trim() === 'null', 'detalhe do bolão: conta que não participa recebe nada', `HTTP ${detSem.status} ${detSem.texto.slice(0, 60)}`)
     }
+    // Jogos recorrentes (Fase 19): só o ADM
+    const recLer = await chamar(c.headers, 'GET', '/rest/v1/jogos_recorrentes?select=id')
+    const recLerJson = json(recLer)
+    ok(recLer.status >= 400 || (Array.isArray(recLerJson) && recLerJson.length === 0), 'recorrentes: não lê a lista', `HTTP ${recLer.status}`)
+    const recCob = await chamar(c.headers, 'GET', '/rest/v1/recorrentes_cobertas?select=combo_rank&limit=1')
+    const recCobJson = json(recCob)
+    ok(recCob.status >= 400 || (Array.isArray(recCobJson) && recCobJson.length === 0), 'recorrentes: não lê as senas cobertas', `HTTP ${recCob.status}`)
+    const recIns = await chamar(c.headers, 'POST', '/rest/v1/jogos_recorrentes', { dezenas: [1, 2, 3, 4, 5, 6] })
+    ok(recIns.status >= 400, 'recorrentes: não grava direto na tabela', `HTTP ${recIns.status}`)
+    const recSalvar = await chamar(c.headers, 'POST', '/rest/v1/rpc/salvar_jogo_recorrente', { p_id: null, p_apelido: 'x', p_dezenas: [1, 2, 3, 4, 5, 6], p_ranks: [0] })
+    ok(recSalvar.status >= 400, 'recorrentes: salvar_jogo_recorrente é recusada', `HTTP ${recSalvar.status}`)
+    const recLigar = await chamar(c.headers, 'POST', '/rest/v1/rpc/ligar_jogo_recorrente', { p_id: randomBytes(16).toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), p_ativo: false })
+    ok(recLigar.status >= 400, 'recorrentes: ligar_jogo_recorrente é recusada', `HTTP ${recLigar.status}`)
+    const recRem = await chamar(c.headers, 'POST', '/rest/v1/rpc/remover_jogo_recorrente', { p_id: '00000000-0000-0000-0000-000000000000' })
+    ok(recRem.status >= 400, 'recorrentes: remover_jogo_recorrente é recusada', `HTTP ${recRem.status}`)
+
     const lpn = await chamar(c.headers, 'POST', '/rest/v1/rpc/lista_anonima', { p_bolao: bolaoId })
     ok(lpn.status >= 400, 'lista_anonima() não é chamável de fora', `HTTP ${lpn.status}`)
     const lbRes = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_bolao', { p_token: TOKEN_BOLAO })

@@ -27,6 +27,10 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 ## Fase 18 (sem nomes) — decisão
 - Substitui a lista de primeiros nomes da Fase 17 por lista anônima. A maior participação e a média aparecem sem dizer de quem; com poucos apostadores, dá para deduzir quem é (aceito).
 
+## Fase 19 (jogos recorrentes) — limites conhecidos
+- Mudar a lista de recorrentes não altera bolões já congelados (a regra vale no congelamento). Bolões em rascunho gerados antes de cadastrar um jogo podem ser recusados ao congelar: basta gerar de novo.
+- O servidor confia nos "ranks" calculados pelo app do ADM (mesmo critério do congelamento).
+
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |
 |---|---|---|---|

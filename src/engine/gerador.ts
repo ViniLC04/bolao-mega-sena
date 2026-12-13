@@ -72,6 +72,8 @@ export interface JogoGerado {
 export interface ContextoGeracao {
   /** Jogos dos OUTROS bolões já criados para o mesmo concurso (para o cruzamento). */
   jogosOutrosBoloes?: readonly (readonly number[])[]
+  /** Jogos recorrentes do organizador (os que ele joga todo concurso): nenhuma sena deles pode sair no bolão. */
+  jogosRecorrentes?: readonly (readonly number[])[]
   /** Sorteios do período escolhido (de `mascarasDe`), usado pela premissa de histórico. */
   historico?: MascarasHist
 }
@@ -117,6 +119,8 @@ export interface Relatorio {
   repetidas: number
   /** combinações deste bolão que já estavam cobertas em outros bolões: precisa ser 0 */
   repetidasComOutrosBoloes: number
+  /** combinações deste bolão que estão nos jogos recorrentes do organizador: precisa ser 0 */
+  repetidasComRecorrentes: number
   /** maior sobreposição entre um jogo deste bolão e um jogo de outro bolão */
   sobreposicaoMaximaComOutros: number
   senaUmEm: number
@@ -293,6 +297,9 @@ interface ResultadoInterno {
   falha?: Falha
 }
 
+/** Jogos de fora do bolão que as senas não podem repetir: outros bolões congelados + recorrentes do organizador. */
+const jogosDeFora = (ctx: ContextoGeracao): (readonly number[])[] => [...(ctx.jogosOutrosBoloes ?? []), ...(ctx.jogosRecorrentes ?? [])]
+
 const baralhar = <T,>(lista: T[], rng: () => number): T[] => {
   const v = lista.slice()
   for (let i = v.length - 1; i > 0; i--) {
@@ -316,7 +323,8 @@ function gerarInterno(
   const ligadas = chavesLigadas(p)
   const ativasPorJogo = ORDEM_POR_JOGO.filter((c) => ligadas.includes(c))
   const maxIguais = p.maxIguais
-  const externos = (ctx.jogosOutrosBoloes ?? []).map((j) => mascaraBits(j))
+  const jogosExternos = jogosDeFora(ctx)
+  const externos = jogosExternos.map((j) => mascaraBits(j))
 
   for (const f of fixos) {
     if (!recibos[f.recibo] || f.dezenas.length !== recibos[f.recibo].k) {
@@ -351,7 +359,7 @@ function gerarInterno(
     })
   if (!implicito) {
     coberturaBase = new Uint8Array((TOTAL_COMBINACOES >>> 3) + 1)
-    for (const j of ctx.jogosOutrosBoloes ?? []) marcar(coberturaBase, j)
+    for (const j of jogosExternos) marcar(coberturaBase, j)
     for (const f of fixos) marcar(coberturaBase, f.dezenas)
   }
 
@@ -477,7 +485,7 @@ export function gerarRelatorio(
   const prep = preparar(p)
   const ligadas = chavesLigadas(p)
   const masc = jogos.map((j) => mascaraBits(j.dezenas))
-  const externos = (ctx.jogosOutrosBoloes ?? []).map((j) => mascaraBits(j))
+  const externos = jogosDeFora(ctx).map((j) => mascaraBits(j))
   const avisos: string[] = []
 
   let sobMax = 0
@@ -530,10 +538,18 @@ export function gerarRelatorio(
   const esperadas = jogos.reduce((s, j) => s + combinacoes(j.dezenas.length, 6), 0)
   const distintas = combinacoesDistintas(jogos.map((j) => j.dezenas))
   let comOutros = 0
-  if (ctx.jogosOutrosBoloes && ctx.jogosOutrosBoloes.length > 0) {
-    const total = combinacoesDistintas([...ctx.jogosOutrosBoloes, ...jogos.map((j) => j.dezenas)])
-    const soOutros = combinacoesDistintas(ctx.jogosOutrosBoloes)
+  const outros = ctx.jogosOutrosBoloes ?? []
+  if (outros.length > 0) {
+    const total = combinacoesDistintas([...outros, ...jogos.map((j) => j.dezenas)])
+    const soOutros = combinacoesDistintas(outros)
     comOutros = distintas + soOutros - total
+  }
+  let comRecorrentes = 0
+  const recorrentes = ctx.jogosRecorrentes ?? []
+  if (recorrentes.length > 0) {
+    const total = combinacoesDistintas([...recorrentes, ...jogos.map((j) => j.dezenas)])
+    const soRec = combinacoesDistintas(recorrentes)
+    comRecorrentes = distintas + soRec - total
   }
   void recibos
   return {
@@ -544,6 +560,7 @@ export function gerarRelatorio(
     combinacoesDistintas: distintas,
     repetidas: esperadas - distintas,
     repetidasComOutrosBoloes: comOutros,
+    repetidasComRecorrentes: comRecorrentes,
     sobreposicaoMaximaComOutros: sobMaxOutros,
     senaUmEm: umEm(distintas),
     avisos,
