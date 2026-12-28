@@ -8,7 +8,7 @@
 // Programação dinâmica: todo total de recibo é múltiplo do preço da aposta simples, então a DP anda
 // de "uma aposta simples" em "uma aposta simples" (índice = total ÷ preço), nunca por força bruta.
 import { combinacoes, umEm } from './combinatoria'
-import { cotaDeTotal, opcoesValidasParaN, temCentavosQuebrados, totalMinimo, type OpcaoRecibo } from './bolao'
+import { cotaDeTotal, opcoesValidasParaN, temCentavosQuebrados, totalMinimo, totalRecibo, type OpcaoRecibo } from './bolao'
 import type { ParamsRegras } from './rules'
 import { validarN } from './validacoes'
 
@@ -188,7 +188,24 @@ export function melhorComposicao(
     }
   }
   buscar(0, alvo, limite)
-  return melhor
+  return melhor === null ? null : juntarRecibosIguais(melhor, r)
+}
+
+/**
+ * Recibos com o mesmo número de dezenas viram um só quando cabem (até `bolao_jogos_max_por_recibo` jogos por recibo).
+ * Não muda custo, jogos nem combinações; só evita recibo a mais sem necessidade.
+ */
+export function juntarRecibosIguais(recibos: readonly OpcaoRecibo[], r: ParamsRegras): OpcaoRecibo[] {
+  const saida: OpcaoRecibo[] = []
+  for (const o of recibos) {
+    // só junta quando cabe em um recibo (o recibo maior continua válido, pois o total só cresce); nunca divide
+    const alvo = saida.find((x) => x.k === o.k && x.g + o.g <= r.bolao_jogos_max_por_recibo)
+    if (alvo) {
+      alvo.g += o.g
+      alvo.total = totalRecibo(alvo.k, alvo.g, r)
+    } else saida.push({ k: o.k, g: o.g, total: o.total })
+  }
+  return saida
 }
 
 export interface EntradaPorValor {

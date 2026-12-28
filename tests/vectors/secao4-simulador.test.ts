@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { opcoesValidasParaN, totalValidoParaN, type OpcaoRecibo } from '../../src/engine/bolao'
 import {
   combinacoesCobertas,
+  juntarRecibosIguais,
   melhorComposicao,
   simularInverso,
   simularPorCotas,
@@ -239,4 +240,20 @@ describe('modo 3: inverso (dado um orçamento, quantas cotas cabem) — [PREMISS
     expect(r.maiorN).toBe(100)
     for (const l of r.linhas) expect(l.gastoCent).toBeLessThanOrEqual(1_000_000)
   }, 30_000)
+})
+
+describe('recibos iguais são juntados (Fase 19b)', () => {
+  it('35 cotas × R$42, mais dezenas: os jogos de 8 dezenas ficam em 1 recibo só (3 recibos, mesmo gasto)', () => {
+    const l = simularPorValor({ n: 35, cotaBaseCent: 4_200, perfil: 'mais_dezenas' }, REGRAS)!
+    expect(l.gastoCent).toBe(147_000)
+    expect(l.recibos.length).toBe(new Set(l.recibos.map((o) => o.k)).size) // nenhum k aparece em dois recibos
+    expect(l.recibos.reduce((s, o) => s + o.g, 0)).toBe(l.jogos)
+    for (const o of l.recibos) expect(totalValidoParaN(o.total, 35, REGRAS)).toBe(true)
+  })
+
+  it('juntar nunca passa do máximo de jogos por recibo e nunca divide', () => {
+    const j = juntarRecibosIguais([{ k: 7, g: 8, total: 33_600 }, { k: 7, g: 7, total: 29_400 }, { k: 7, g: 2, total: 8_400 }], REGRAS)
+    expect(j.map((o) => `${o.g}x${o.k}`)).toEqual(['10x7', '7x7'])
+    expect(j.map((o) => o.total)).toEqual([42_000, 29_400])
+  })
 })
