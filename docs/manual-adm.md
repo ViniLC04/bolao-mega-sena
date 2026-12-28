@@ -126,6 +126,15 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 - **Quem já se inscreveu antes não perde nada:** o link pessoal continua funcionando sem login (cotas, PIX, comprovante, aumentar cotas). Ao entrar em **Meus bolões**, o app liga à conta as inscrições feitas naquele mesmo aparelho; se for outro aparelho, a pessoa abre o link pessoal logada (você reenvia em **Participantes**).
 - O botão do menu para quem está logado chama-se **Meus bolões** (cotas dele e bolões abertos). Os **jogos** só aparecem depois que você fecha as inscrições e congela o bolão; o cartão da pessoa avisa isso.
 
+## 10j. Mensagens por WhatsApp (Fase 20)
+
+Não precisa de SQL. Dentro do bolão (tela **Bolões**), o cartão **Mensagens para os participantes** aparece quando há cotas.
+1. Escolha o **modelo**: Jogos gerados, Acompanhe seu bolão, Lembrete de pagamento, Resultado do sorteio ou **Mensagem escrita por mim**. Dá para editar o texto; campos como `{nome}`, `{cotas}`, `{valor}`, `{link_bolao}`, `{link_pessoal}`, `{jogos}` são preenchidos sozinhos.
+2. **Mesma mensagem para todos (lista de transmissão):** clique em **Copiar números** (guia para criar a lista uma vez no WhatsApp: Conversas → ⋮ → Nova transmissão) e depois em **Copiar mensagem** e cole na lista. Só chega a quem tem o seu número salvo; limite de 256 contatos por lista.
+3. **Uma pessoa por vez (personalizada):** clique em **Enviar** na linha da pessoa (abre o WhatsApp com a mensagem pronta) ou em **Próxima pessoa** para ir passando. Quem já recebeu fica marcado como "enviado" (só neste aparelho). Desmarque quem não deve receber.
+4. Quem não tem WhatsApp válido no cadastro aparece em "Sem WhatsApp"; corrija o contato em **Participantes**.
+- O WhatsApp não permite disparar várias mensagens sozinho pelo site. Isso só existe pela API paga da Meta, que não usamos.
+
 ## 10i. Meus jogos recorrentes (Fase 19)
 
 - Rode uma vez `supabase/migrations/016_jogos_recorrentes.sql` (o teste opcional é `supabase/teste_fase19.sql`).

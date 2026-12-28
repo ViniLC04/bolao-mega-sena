@@ -10,6 +10,7 @@ import { useRegras } from '../regras'
 import { ChancesBolao } from '../ChancesBolao'
 import { FotoRecibo } from '../FotoRecibo'
 import { LinkDoBolao } from '../LinkDoBolao'
+import { MensagensBolao } from '../MensagensBolao'
 import { ConferenciaBolao, type ParticipanteConferencia } from '../Conferencia'
 import { listarCotas } from '../../data/participantes'
 import { CotasBolao } from './CotasBolao'
@@ -431,6 +432,8 @@ export function BolaoDetalhe() {
       />
 
       <CotasBolao bolao={bolao} custoCent={totalCent} />
+
+      <MensagensBolao bolao={bolao} recibos={recibos} />
 
       {temJogos && bolao.n_cotas !== null && (
         <>

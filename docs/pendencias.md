@@ -31,6 +31,11 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 - Mudar a lista de recorrentes não altera bolões já congelados (a regra vale no congelamento). Bolões em rascunho gerados antes de cadastrar um jogo podem ser recusados ao congelar: basta gerar de novo.
 - O servidor confia nos "ranks" calculados pelo app do ADM (mesmo critério do congelamento).
 
+## Fase 20 (mensagens WhatsApp) — limites conhecidos
+- Sem envio automático: o WhatsApp só permite 1 clique por pessoa ou lista de transmissão (só chega a quem salvou o número; até 256 contatos).
+- A marcação "enviado" vale só no aparelho/navegador usado; não vai ao banco.
+- Contato é texto livre: só números com DDD (10-11 dígitos) são aceitos; os demais ficam em "Sem WhatsApp".
+
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |
 |---|---|---|---|
