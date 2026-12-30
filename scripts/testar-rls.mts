@@ -255,6 +255,26 @@ async function main() {
     } else {
       ok(detSem.status === 200 && detSem.texto.trim() === 'null', 'detalhe do bolão: conta que não participa recebe nada', `HTTP ${detSem.status} ${detSem.texto.slice(0, 60)}`)
     }
+    // Fase 22: documentos e mensagens
+    const msgLer = await chamar(c.headers, 'GET', '/rest/v1/mensagens_enviadas?select=bolao_id')
+    const msgLerJson = json(msgLer)
+    ok(msgLer.status >= 400 || (Array.isArray(msgLerJson) && msgLerJson.length === 0), 'mensagens enviadas: não lê o registro', `HTTP ${msgLer.status}`)
+    const msgIns = await chamar(c.headers, 'POST', '/rest/v1/mensagens_enviadas', { bolao_id: bolaoId, modelo: 'jogos', participante_id: '00000000-0000-0000-0000-000000000000' })
+    ok(msgIns.status >= 400, 'mensagens enviadas: não grava', `HTTP ${msgIns.status}`)
+    const jogosPart = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_participante_jogos', { p_token: TOKEN_A, p_bolao: bolaoId })
+    ok(jogosPart.status === 200 && (jogosPart.texto.trim() === '[]'), 'jogos pelo link pessoal: sem login (ou bolão não congelado) não mostra nada', `HTTP ${jogosPart.status}`)
+    for (const fn of ['sou_participante_do_bolao', 'foto_recibo_visivel', 'comprovante_e_meu']) {
+      const r = await chamar(c.headers, 'POST', `/rest/v1/rpc/${fn}`, fn === 'sou_participante_do_bolao' ? { p_bolao: bolaoId } : { p_nome: 'x/y' })
+      if (c.nome.startsWith('PÚBLICO')) ok(r.status >= 400, `${fn}() não é chamável sem login`, `HTTP ${r.status}`)
+    }
+    for (const fn of ['minhas_fotos_recibo', 'meus_comprovantes']) {
+      const r = await chamar(c.headers, 'POST', `/rest/v1/rpc/${fn}`, { p_bolao: bolaoId })
+      if (c.nome.startsWith('PÚBLICO')) ok(r.status >= 400, `${fn}() é recusada sem login`, `HTTP ${r.status}`)
+      else ok(r.status === 200 && r.texto.trim() === '[]', `${fn}() devolve vazio para quem não tem comprovante/foto liberados`, `HTTP ${r.status} ${r.texto.slice(0, 60)}`)
+    }
+    const pjSem = await chamar(c.headers, 'POST', '/rest/v1/rpc/publico_jogos', { p_bolao: bolaoId })
+    ok(pjSem.status === 200 && pjSem.texto.trim() === '[]', 'publico_jogos(): sem ser participante não mostra jogos', `HTTP ${pjSem.status}`)
+
     // Jogos recorrentes (Fase 19): só o ADM
     const recLer = await chamar(c.headers, 'GET', '/rest/v1/jogos_recorrentes?select=id')
     const recLerJson = json(recLer)

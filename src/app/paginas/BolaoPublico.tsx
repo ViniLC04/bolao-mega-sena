@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { perfilDaConta, salvarPerfil, validarPerfil, vincularMinhaConta } from '../../data/apostador'
 import { useAuth } from '../auth'
+import { DocumentosDoBolao, PedeLogin } from '../DocumentosDoBolao'
 import { carregarBolaoPorLink, carregarJogosPorLink, inscreverNoBolao, type JogoPublico, type ParticipanteDoLink, type ResumoBolaoPorLink } from '../../data/publico'
 import { ChancesBolao } from '../ChancesBolao'
 import { ConferenciaBolao } from '../Conferencia'
@@ -168,6 +169,8 @@ export function BolaoPublico() {
   const [erro, setErro] = useState<string | null>(null)
   const [jogos, setJogos] = useState<JogoPublico[] | null>(null)
   const [verJogos, setVerJogos] = useState(false)
+  const { sessao, adm } = useAuth()
+  const apostador = !!sessao && !adm
 
   useEffect(() => {
     let vivo = true
@@ -183,6 +186,7 @@ export function BolaoPublico() {
   }, [token])
 
   async function alternarJogos() {
+    if (!apostador) return
     if (!verJogos && jogos === null) {
       const r = await carregarJogosPorLink(token)
       setJogos(r.jogos)
@@ -344,9 +348,16 @@ export function BolaoPublico() {
           <p className="pequeno" style={{ wordBreak: 'break-all' }}>
             <code>{resumo.hash}</code>
           </p>
-          <button type="button" className="secundario" onClick={() => void alternarJogos()}>
-            {verJogos ? 'Esconder os jogos' : 'Ver os jogos, as chances e a conferência'}
-          </button>
+          {!apostador && <PedeLogin voltar={`/b/${token}`} />}
+          {apostador && (
+            <button type="button" className="secundario" onClick={() => void alternarJogos()}>
+              {verJogos ? 'Esconder os jogos' : 'Ver os jogos, as chances e a conferência'}
+            </button>
+          )}
+          {verJogos && jogos && jogos.length === 0 && (
+            <p className="muted pequeno" style={{ marginTop: 10 }}>Os jogos aparecem só para quem participa deste bolão com a própria conta (inscrição ligada à conta). Se você já participa, abra o seu link pessoal logado.</p>
+          )}
+          {apostador && resumo.bolao_id && verJogos && jogos && jogos.length > 0 && <DocumentosDoBolao bolaoId={resumo.bolao_id} congelado />}
           {verJogos && jogos && jogos.length > 0 && (
             <div style={{ marginTop: 10 }}>
               {recibos.map((ro, i) => {

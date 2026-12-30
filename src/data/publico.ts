@@ -191,3 +191,34 @@ export async function carregarJogosPublicos(bolaoId: string): Promise<{ jogos: J
   if (error) return { jogos: [], erro: 'Não consegui carregar os jogos agora.' }
   return { jogos: (data ?? []) as JogoPublico[], erro: null }
 }
+
+export interface FotoReciboMinha {
+  ordem: number
+  foto_path: string
+}
+
+export interface ComprovanteMeu {
+  caminho: string
+  nome_arquivo: string | null
+  criado_em: string
+}
+
+/** Fotos dos recibos da Caixa deste bolão: só para conta logada que participa (e bolão congelado). */
+export async function carregarMinhasFotosRecibo(bolaoId: string): Promise<{ fotos: FotoReciboMinha[]; erro: string | null }> {
+  const { data, error } = await supabase.rpc('minhas_fotos_recibo', { p_bolao: bolaoId })
+  if (error) return { fotos: [], erro: 'Não consegui carregar as fotos agora.' }
+  return { fotos: (data ?? []) as FotoReciboMinha[], erro: null }
+}
+
+/** Comprovantes de pagamento que a própria conta enviou neste bolão. */
+export async function carregarMeusComprovantes(bolaoId: string): Promise<{ lista: ComprovanteMeu[]; erro: string | null }> {
+  const { data, error } = await supabase.rpc('meus_comprovantes', { p_bolao: bolaoId })
+  if (error) return { lista: [], erro: 'Não consegui carregar os comprovantes agora.' }
+  return { lista: (data ?? []) as ComprovanteMeu[], erro: null }
+}
+
+/** Link temporário (60 s) para abrir um arquivo privado (foto do recibo ou comprovante). */
+export async function linkTemporario(bucket: 'recibos' | 'comprovantes', caminho: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(caminho, 60)
+  return error || !data ? null : data.signedUrl
+}

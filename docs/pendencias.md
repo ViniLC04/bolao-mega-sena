@@ -33,8 +33,13 @@ Tudo aqui está implementado como **parâmetro editável** em `rules.json`. Não
 
 ## Fase 20 (mensagens WhatsApp) — limites conhecidos
 - Sem envio automático: o WhatsApp só permite 1 clique por pessoa ou lista de transmissão (só chega a quem salvou o número; até 256 contatos).
-- A marcação "enviado" vale só no aparelho/navegador usado; não vai ao banco.
+- (Resolvido na Fase 22) A marcação "enviado" agora fica no banco.
 - Contato é texto livre: só números com DDD (10-11 dígitos) são aceitos; os demais ficam em "Sem WhatsApp".
+
+## Fase 22 (login para jogos) — limites conhecidos
+- Quem se inscreveu sem conta precisa abrir o link pessoal logado uma vez para ver os jogos.
+- Foto do recibo e comprovantes dependem do SQL 017.
+- O registro de mensagens guarda modelo, pessoa e data/hora, não o texto.
 
 ## Pendentes
 | # | Pendência | Onde é parâmetro | Status |

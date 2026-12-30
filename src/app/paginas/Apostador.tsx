@@ -6,9 +6,9 @@ import { useAuth } from '../auth'
 /** Entrar ou criar conta de apostador (e-mail + senha). A conta mostra o histórico de cotas e bolões da pessoa. */
 export function Apostador() {
   const { carregando, sessao, adm } = useAuth()
-  // quem veio da página de um bolão volta para ele depois de entrar (só endereços de bolão são aceitos)
+  // quem veio da página de um bolão volta para ele depois de entrar (só endereços de bolão ou de link pessoal são aceitos)
   const pedido = (useLocation().state as { voltar?: string } | null)?.voltar
-  const destino = typeof pedido === 'string' && /^\/b\/[0-9a-f]{64}$/.test(pedido) ? pedido : '/minha-area'
+  const destino = typeof pedido === 'string' && /^\/[bp]\/[0-9a-f]{64}$/.test(pedido) ? pedido : '/minha-area'
   const [modo, setModo] = useState<'entrar' | 'criar'>('entrar')
   const [nome, setNome] = useState('')
   const [zap, setZap] = useState('')

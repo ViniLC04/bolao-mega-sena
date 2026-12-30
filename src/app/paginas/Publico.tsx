@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth'
+import { PedeLogin } from '../DocumentosDoBolao'
 import { carregarBoloesPublicos, carregarJogosPublicos, type BolaoPublico, type JogoPublico } from '../../data/publico'
 import { TOTAL_COMBINACOES } from '../../engine/combinatoria'
 import { combinacoesDistintas } from '../../engine/probabilidades'
@@ -74,8 +76,11 @@ function CartaoBolao({ b }: { b: BolaoPublico }) {
   const [aberto, setAberto] = useState(false)
   const [jogos, setJogos] = useState<JogoPublico[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const { sessao, adm } = useAuth()
+  const apostador = !!sessao && !adm
 
   async function alternar() {
+    if (!apostador) return
     if (!aberto && jogos === null) {
       const r = await carregarJogosPublicos(b.id)
       setJogos(r.jogos)
@@ -108,9 +113,16 @@ function CartaoBolao({ b }: { b: BolaoPublico }) {
       <p className="muted pequeno" style={{ wordBreak: 'break-all' }}>
         Impressão digital (SHA-256) dos jogos: <code>{b.hash}</code>
       </p>
-      <button type="button" className="secundario" onClick={() => void alternar()}>
-        {aberto ? 'Esconder os jogos' : 'Ver os jogos'}
-      </button>
+      {apostador ? (
+        <button type="button" className="secundario" onClick={() => void alternar()}>
+          {aberto ? 'Esconder os jogos' : 'Ver os jogos'}
+        </button>
+      ) : (
+        <PedeLogin voltar="/minha-area" />
+      )}
+      {aberto && apostador && jogos && jogos.length === 0 && !erro && (
+        <p className="muted pequeno" style={{ marginTop: 10 }}>Os jogos aparecem só para quem participa deste bolão (em “Meus bolões”).</p>
+      )}
       {aberto && (
         <div style={{ marginTop: 10 }}>
           {erro && <p className="erro">{erro}</p>}

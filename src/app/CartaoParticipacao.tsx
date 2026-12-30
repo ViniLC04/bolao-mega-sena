@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from './auth'
+import { DocumentosDoBolao, PedeLogin } from './DocumentosDoBolao'
 import { carregarDetalheDoBolao, type DetalheDoBolao } from '../data/apostador'
 import { carregarMeusJogos, type JogoPublico, type MinhaParticipacaoLinha } from '../data/publico'
 import { ChancesBolao } from './ChancesBolao'
@@ -70,9 +72,13 @@ export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token
   const [aberto, setAberto] = useState(false)
   const [jogos, setJogos] = useState<JogoPublico[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [verDocs, setVerDocs] = useState(false)
+  const { sessao, adm } = useAuth()
+  const apostador = !!sessao && !adm
   const congelado = l.status === 'congelado'
 
   async function alternar() {
+    if (!apostador) return
     if (!aberto && jogos === null) {
       const r = await carregarMeusJogos(token, l.bolao_id)
       setJogos(r.jogos)
@@ -119,14 +125,26 @@ export function Cartao({ l, token, aoMudar }: { l: MinhaParticipacaoLinha; token
           Impressão digital (SHA-256) dos jogos: <code>{l.hash}</code>
         </p>
       )}
-      {congelado && (
+      {congelado && !apostador && <PedeLogin voltar={`/p/${token}`} />}
+      {congelado && apostador && (
         <button type="button" className="secundario" onClick={() => void alternar()}>
           {aberto ? 'Esconder os jogos' : 'Ver os jogos, as chances e a conferência'}
         </button>
       )}
-      {aberto && (
+      {apostador && (
+        <div style={{ margin: '8px 0' }}>
+          <button type="button" className="secundario" onClick={() => setVerDocs(!verDocs)}>
+            {verDocs ? 'Esconder recibo e comprovantes' : 'Ver o recibo da Caixa e meus comprovantes'}
+          </button>
+          {verDocs && <DocumentosDoBolao bolaoId={l.bolao_id} congelado={congelado} />}
+        </div>
+      )}
+      {aberto && apostador && (
         <div style={{ marginTop: 10 }}>
           {erro && <p className="erro">{erro}</p>}
+          {jogos && jogos.length === 0 && !erro && (
+            <p className="muted pequeno">Não encontrei os jogos para a sua conta. Abra o seu link pessoal estando logado, para ligá-lo à conta, e tente de novo.</p>
+          )}
           {jogos && jogos.length > 0 && (
             <>
               {recibos.map((ro, i) => {

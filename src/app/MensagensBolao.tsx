@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { carregarLinkDoBolao, enderecoDoLinkDoBolao, type BolaoLinha, type ReciboDet } from '../data/boloes'
+import { carregarEnvios, limparEnvios, registrarEnvio, type EnviosPorPessoa } from '../data/mensagens'
 import { enderecoDoLink, ligarLink, listarCotas, listarParticipantes, type CotaLinha, type Participante } from '../data/participantes'
 import { linkWhatsappPara, MODELOS, montarMensagem, normalizarTelefoneBR, textoJogos, type IdModelo } from '../engine/mensagens'
-import { formatarReais } from './formato'
+import { formatarDataHoraSP, formatarReais } from './formato'
 
 interface Pessoa {
   id: string
@@ -12,17 +13,6 @@ interface Pessoa {
   cotas: number
   pagas: number
   devidoCent: number
-}
-
-const chaveEnviados = (bolaoId: string, modelo: IdModelo) => `msg-enviado-${bolaoId}-${modelo}`
-
-function lerEnviados(bolaoId: string, modelo: IdModelo): string[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(chaveEnviados(bolaoId, modelo)) ?? '[]') as unknown
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
-  } catch {
-    return []
-  }
 }
 
 const CAMPOS_INDIVIDUAIS = /\{(nome|cotas|valor|link_pessoal)\}/
@@ -37,7 +27,7 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
   const [modeloId, setModeloId] = useState<IdModelo>('jogos')
   const [texto, setTexto] = useState(MODELOS[0].texto)
   const [desmarcados, setDesmarcados] = useState<string[]>([])
-  const [enviados, setEnviados] = useState<string[]>(() => lerEnviados(bolao.id, 'jogos'))
+  const [envios, setEnvios] = useState<EnviosPorPessoa>({})
 
   const recarregar = useCallback(async () => {
     const [c, p, l] = await Promise.all([listarCotas(bolao.id), listarParticipantes(), carregarLinkDoBolao(bolao.id)])
@@ -62,6 +52,19 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
   }, [bolao.id])
 
   const modelo = MODELOS.find((m) => m.id === modeloId)!
+  const enviados = Object.keys(envios)
+
+  useEffect(() => {
+    let vivo = true
+    void carregarEnvios(bolao.id, modeloId).then((r) => {
+      if (!vivo) return
+      setEnvios(r.envios)
+      if (r.erro) setErro(r.erro)
+    })
+    return () => {
+      vivo = false
+    }
+  }, [bolao.id, modeloId])
 
   const pessoas = useMemo<Pessoa[]>(() => {
     const por = new Map<string, Pessoa>()
@@ -113,7 +116,6 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
     const m = MODELOS.find((x) => x.id === id)!
     setModeloId(id)
     setTexto(m.texto)
-    setEnviados(lerEnviados(bolao.id, id))
     setAviso(null)
   }
 
@@ -127,13 +129,10 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
   }
 
   function marcarEnviado(id: string) {
-    const novo = [...new Set([...enviados, id])]
-    setEnviados(novo)
-    try {
-      localStorage.setItem(chaveEnviados(bolao.id, modeloId), JSON.stringify(novo))
-    } catch {
-      /* sem armazenamento: só não lembra */
-    }
+    setEnvios((e) => ({ ...e, [id]: new Date().toISOString() }))
+    void registrarEnvio(bolao.id, modeloId, id).then((e) => {
+      if (e) setErro(e)
+    })
   }
 
   function enviar(p: Pessoa) {
@@ -161,13 +160,11 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
     await recarregar()
   }
 
-  function limparEnviados() {
-    setEnviados([])
-    try {
-      localStorage.removeItem(chaveEnviados(bolao.id, modeloId))
-    } catch {
-      /* nada */
-    }
+  async function limparEnviados() {
+    if (!window.confirm('Apagar o registro de envios deste modelo?')) return
+    const e = await limparEnvios(bolao.id, modeloId)
+    if (e) return setErro(e)
+    setEnvios({})
   }
 
   if (pessoas.length === 0) return null
@@ -224,12 +221,12 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
         <button type="button" className="primario" disabled={marcados.length === 0} onClick={proxima}>
           Próxima pessoa
         </button>
-        <button type="button" className="secundario" onClick={limparEnviados}>
-          Limpar “enviado”
+        <button type="button" className="secundario" onClick={() => void limparEnviados()}>
+          Limpar registro de envios
         </button>
       </div>
       <p className="muted pequeno">
-        {marcados.length} marcada(s), {marcados.filter((p) => enviados.includes(p.id)).length} já enviada(s). “Enviado” fica anotado só neste aparelho.
+        {marcados.length} marcada(s), {marcados.filter((p) => enviados.includes(p.id)).length} já enviada(s). O registro de envios fica salvo no sistema e vale em qualquer aparelho.
       </p>
       <div className="tabela-rolavel">
         <table>
@@ -268,7 +265,7 @@ export function MensagensBolao({ bolao, recibos }: { bolao: BolaoLinha; recibos:
                   <button type="button" className="secundario pequeno" onClick={() => enviar(p)}>
                     {enviados.includes(p.id) ? 'Enviar de novo' : 'Enviar'}
                   </button>
-                  {enviados.includes(p.id) && <span className="ok pequeno"> enviado ✓</span>}
+                  {envios[p.id] && <span className="ok pequeno"> enviado ✓ {formatarDataHoraSP(envios[p.id])}</span>}
                 </td>
               </tr>
             ))}
