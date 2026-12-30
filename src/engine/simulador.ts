@@ -8,7 +8,7 @@
 // Programação dinâmica: todo total de recibo é múltiplo do preço da aposta simples, então a DP anda
 // de "uma aposta simples" em "uma aposta simples" (índice = total ÷ preço), nunca por força bruta.
 import { combinacoes, umEm } from './combinatoria'
-import { cotaDeTotal, opcoesValidasParaN, temCentavosQuebrados, totalMinimo, totalRecibo, type OpcaoRecibo } from './bolao'
+import { cotaDeTotal, opcoesValidasParaN, temCentavosQuebrados, totalMinimo, totalRecibo, totalValidoParaN, type OpcaoRecibo } from './bolao'
 import type { ParamsRegras } from './rules'
 import { validarN } from './validacoes'
 
@@ -223,6 +223,54 @@ export function simularPorValor(e: EntradaPorValor, r: ParamsRegras): LinhaSimul
   const comp = melhorComposicao(e.n, orcamento, e.perfil ?? 'menos_recibos', r)
   if (!comp) return null
   return montarLinha(e.n, comp, orcamento, e.cobranca ?? 'cota_fixa', e.cotaBaseCent, r)
+}
+
+export interface EntradaManual {
+  n: number
+  cotaBaseCent: number
+  cobranca?: ModoCobranca
+  /** recibos escolhidos pelo ADM: g jogos de k dezenas cada */
+  recibos: readonly { k: number; g: number }[]
+}
+
+const reais = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`
+
+/**
+ * Composição escolhida à mão pelo ADM. Confere cada recibo (k, g, mínimo por cota) e o orçamento (cota fixa).
+ * Devolve a linha do simulador ou a lista de erros em português.
+ */
+export function simularManual(e: EntradaManual, r: ParamsRegras): { linha: LinhaSimulacao | null; erros: string[] } {
+  const erros: string[] = []
+  const nErros = validarN(e.n, r)
+  if (nErros.length > 0) return { linha: null, erros: nErros }
+  if (!Number.isInteger(e.cotaBaseCent) || e.cotaBaseCent <= 0) return { linha: null, erros: ['Informe a cota-base em reais.'] }
+  if (e.recibos.length === 0) return { linha: null, erros: ['Adicione pelo menos um recibo.'] }
+
+  const opcoes: OpcaoRecibo[] = []
+  e.recibos.forEach((rc, i) => {
+    const nome = `Recibo ${i + 1}`
+    if (!Number.isInteger(rc.k) || rc.k < r.dezenas_min || rc.k > r.dezenas_max) {
+      return erros.push(`${nome}: use de ${r.dezenas_min} a ${r.dezenas_max} dezenas por jogo.`)
+    }
+    if (!Number.isInteger(rc.g) || rc.g < 1 || rc.g > r.bolao_jogos_max_por_recibo) {
+      return erros.push(`${nome}: use de 1 a ${r.bolao_jogos_max_por_recibo} jogos por recibo.`)
+    }
+    const total = totalRecibo(rc.k, rc.g, r)
+    const minimo = Math.max(r.bolao_valor_minimo, r.bolao_cota_minima * e.n)
+    if (!totalValidoParaN(total, e.n, r)) {
+      return erros.push(`${nome}: ${rc.g} jogo(s) de ${rc.k} dezenas custa ${reais(total)} e não atinge o mínimo de ${reais(minimo)} para ${e.n} cotas.`)
+    }
+    opcoes.push({ k: rc.k, g: rc.g, total })
+  })
+  if (erros.length > 0) return { linha: null, erros }
+
+  const cobranca = e.cobranca ?? 'cota_fixa'
+  const orcamento = e.n * e.cotaBaseCent
+  const gasto = opcoes.reduce((s, o) => s + o.total, 0)
+  if (cobranca === 'cota_fixa' && gasto > orcamento) {
+    return { linha: null, erros: [`O gasto de ${reais(gasto)} passa do orçamento de ${reais(orcamento)} (${e.n} cotas × ${reais(e.cotaBaseCent)}). Tire um jogo ou use cota-teto.`] }
+  }
+  return { linha: montarLinha(e.n, opcoes, orcamento, cobranca, e.cotaBaseCent, r), erros: [] }
 }
 
 export interface LinhaTabelaCota {

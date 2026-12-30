@@ -8,6 +8,7 @@ import { useRegras } from '../regras'
 import { useProbabilidades } from '../useProbabilidades'
 import {
   simularInverso,
+  simularManual,
   simularPorCotas,
   simularPorValor,
   tabelaPorCota,
@@ -17,6 +18,7 @@ import {
   type PerfilSimulador,
 } from '../../engine/simulador'
 import { totalMinimo } from '../../engine/bolao'
+import { combinacoes } from '../../engine/combinatoria'
 import type { EstimativaFaixa } from '../../engine/probabilidades'
 
 type Modo = 'valor' | 'cotas' | 'inverso' | 'tabela'
@@ -227,6 +229,22 @@ export function Simulador() {
   const [maiorN, setMaiorN] = useState<number | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [chave, setChave] = useState(0) // zera as chances calculadas quando se simula de novo
+  const [manual, setManual] = useState(false)
+  const [reciboManual, setReciboManual] = useState<{ k: string; g: string }[]>([{ k: '8', g: '4' }])
+
+  function lerRecibosManuais() {
+    return reciboManual.map((x) => ({ k: /^\d+$/.test(x.k.trim()) ? Number(x.k) : NaN, g: /^\d+$/.test(x.g.trim()) ? Number(x.g) : NaN }))
+  }
+
+  function partirDaSugestao() {
+    setErro(null)
+    const nInt = /^\d+$/.test(n.trim()) ? Number(n.trim()) : NaN
+    const base = parseReais(cotaBase)
+    if (!Number.isInteger(nInt) || base === null || base <= 0) return setErro('Informe o número de cotas e a cota-base antes.')
+    const l = simularPorValor({ n: nInt, cotaBaseCent: base, perfil, cobranca }, params)
+    if (!l) return setErro('Com esses valores não cabe nenhum recibo válido.')
+    setReciboManual(l.recibos.map((rc) => ({ k: String(rc.k), g: String(rc.g) })))
+  }
 
   function simular() {
     setErro(null)
@@ -271,6 +289,14 @@ export function Simulador() {
 
     const base = parseReais(cotaBase)
     if (base === null || base <= 0) return setErro('Informe a cota-base em reais (ex.: 100,00).')
+    if (modo === 'valor' && manual) {
+      const m = simularManual({ n: nInt, cotaBaseCent: base, cobranca, recibos: lerRecibosManuais() }, params)
+      if (!m.linha) return setErro(m.erros.join(' '))
+      setLinhas([m.linha])
+      setEscolhida(0)
+      setCotaBaseUsada(base)
+      return
+    }
     const l = simularPorValor({ n: nInt, cotaBaseCent: base, perfil, cobranca }, params)
     if (!l) {
       const min = totalMinimo(nInt, params)
@@ -354,6 +380,50 @@ export function Simulador() {
             </label>
           )}
         </div>
+        {modo === 'valor' && (
+          <div style={{ marginTop: 10 }}>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} style={{ width: 20, minHeight: 20 }} />
+              Escolher os recibos à mão
+            </label>
+            {manual && (
+              <div style={{ marginTop: 8 }}>
+                <p className="muted pequeno">
+                  Cada recibo tem de {params.dezenas_min} a {params.dezenas_max} dezenas por jogo e de 1 a {params.bolao_jogos_max_por_recibo} jogos. O total gasto não pode passar de N × cota-base (em cota fixa), e cada recibo precisa de pelo menos {formatarReais(params.bolao_cota_minima)} por cota.
+                </p>
+                {reciboManual.map((x, i) => {
+                  const k = /^\d+$/.test(x.k.trim()) ? Number(x.k) : NaN
+                  const g = /^\d+$/.test(x.g.trim()) ? Number(x.g) : NaN
+                  const custo = Number.isInteger(k) && Number.isInteger(g) && k >= 6 && k <= 60 ? combinacoes(k, 6) * params.preco_aposta_simples * g : null
+                  return (
+                    <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap', marginBottom: 6 }}>
+                      <label className="campo" style={{ width: 120 }}>
+                        <span>Recibo {i + 1}: dezenas</span>
+                        <input inputMode="numeric" value={x.k} onChange={(e) => setReciboManual(reciboManual.map((y, j) => (j === i ? { ...y, k: e.target.value } : y)))} />
+                      </label>
+                      <label className="campo" style={{ width: 120 }}>
+                        <span>jogos</span>
+                        <input inputMode="numeric" value={x.g} onChange={(e) => setReciboManual(reciboManual.map((y, j) => (j === i ? { ...y, g: e.target.value } : y)))} />
+                      </label>
+                      <span className="muted pequeno" style={{ paddingBottom: 12 }}>{custo !== null ? formatarReais(custo) : '—'}</span>
+                      <button type="button" className="secundario pequeno" disabled={reciboManual.length <= 1} onClick={() => setReciboManual(reciboManual.filter((_, j) => j !== i))}>
+                        Remover
+                      </button>
+                    </div>
+                  )
+                })}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="secundario pequeno" onClick={() => setReciboManual([...reciboManual, { k: '7', g: '1' }])}>
+                    + Adicionar recibo
+                  </button>
+                  <button type="button" className="secundario pequeno" onClick={partirDaSugestao}>
+                    Partir da sugestão automática
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {erro && <p className="erro" role="alert">{erro}</p>}
         <button type="submit" className="primario">Simular</button>
       </form>

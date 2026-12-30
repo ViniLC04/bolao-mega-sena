@@ -4,6 +4,7 @@ import { opcoesValidasParaN, totalValidoParaN, type OpcaoRecibo } from '../../sr
 import {
   combinacoesCobertas,
   juntarRecibosIguais,
+  simularManual,
   melhorComposicao,
   simularInverso,
   simularPorCotas,
@@ -255,5 +256,34 @@ describe('recibos iguais são juntados (Fase 19b)', () => {
     const j = juntarRecibosIguais([{ k: 7, g: 8, total: 33_600 }, { k: 7, g: 7, total: 29_400 }, { k: 7, g: 2, total: 8_400 }], REGRAS)
     expect(j.map((o) => `${o.g}x${o.k}`)).toEqual(['10x7', '7x7'])
     expect(j.map((o) => o.total)).toEqual([42_000, 29_400])
+  })
+})
+
+describe('composição escolhida à mão (Fase 21)', () => {
+  const base = { n: 35, cotaBaseCent: 4_200 }
+  it('35 × R$42 com 1×9 + 4×8 + 7×7 = R$1.470, igual ao automático', () => {
+    const m = simularManual({ ...base, recibos: [{ k: 9, g: 1 }, { k: 8, g: 4 }, { k: 7, g: 7 }] }, REGRAS)
+    expect(m.erros).toEqual([])
+    expect(m.linha!.gastoCent).toBe(147_000)
+    expect(m.linha!.jogos).toBe(12)
+    const a = simularPorValor({ ...base, perfil: 'mais_dezenas' }, REGRAS)!
+    expect(m.linha!.senaUmEm).toBe(a.senaUmEm)
+  })
+  it('recibo abaixo do mínimo por cota é recusado com mensagem clara', () => {
+    const m = simularManual({ ...base, recibos: [{ k: 6, g: 3 }] }, REGRAS)
+    expect(m.linha).toBeNull()
+    expect(m.erros[0]).toContain('Recibo 1')
+    expect(m.erros[0]).toContain('mínimo')
+  })
+  it('gasto acima do orçamento é recusado em cota fixa e aceito em cota-teto', () => {
+    const recibos = [{ k: 9, g: 2 }, { k: 8, g: 4 }, { k: 7, g: 7 }]
+    expect(simularManual({ ...base, recibos }, REGRAS).linha).toBeNull()
+    expect(simularManual({ ...base, cobranca: 'cota_teto', recibos }, REGRAS).linha).not.toBeNull()
+  })
+  it('recusa mais de 10 jogos por recibo, dezenas fora de 6 a 20 e lista vazia', () => {
+    expect(simularManual({ ...base, recibos: [{ k: 7, g: 11 }] }, REGRAS).linha).toBeNull()
+    expect(simularManual({ ...base, recibos: [{ k: 5, g: 1 }] }, REGRAS).linha).toBeNull()
+    expect(simularManual({ ...base, recibos: [{ k: 21, g: 1 }] }, REGRAS).linha).toBeNull()
+    expect(simularManual({ ...base, recibos: [] }, REGRAS).linha).toBeNull()
   })
 })

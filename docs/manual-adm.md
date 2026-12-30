@@ -126,6 +126,14 @@ Abra o bolão em **Bolões** e clique em **Mudar título**. Funciona também com
 - **Quem já se inscreveu antes não perde nada:** o link pessoal continua funcionando sem login (cotas, PIX, comprovante, aumentar cotas). Ao entrar em **Meus bolões**, o app liga à conta as inscrições feitas naquele mesmo aparelho; se for outro aparelho, a pessoa abre o link pessoal logada (você reenvia em **Participantes**).
 - O botão do menu para quem está logado chama-se **Meus bolões** (cotas dele e bolões abertos). Os **jogos** só aparecem depois que você fecha as inscrições e congela o bolão; o cartão da pessoa avisa isso.
 
+## 10k. Escolher os recibos à mão (Fase 21)
+
+Não precisa de SQL. No **Simulador**, modo **Por valor** (também quando você chega pelo bolão com inscrições fechadas), marque **Escolher os recibos à mão**.
+1. Em cada recibo, informe as **dezenas por jogo** (6 a 20) e o **número de jogos** (1 a 10). Use **+ Adicionar recibo** e **Remover**.
+2. **Partir da sugestão automática** preenche a lista com a melhor composição da preferência escolhida; depois é só ajustar.
+3. Clique em **Simular**. O sistema confere o mínimo de cada recibo (R$ 7 por cota) e se o total não passa de N × cota-base (em cota fixa); se algo estiver errado, diz qual recibo e por quê.
+4. Funcionando, aparecem gasto, sobra, chance e o botão **Usar este plano…**, que leva ao Gerador com exatamente esses recibos.
+
 ## 10j. Mensagens por WhatsApp (Fase 20)
 
 Não precisa de SQL. Dentro do bolão (tela **Bolões**), o cartão **Mensagens para os participantes** aparece quando há cotas.
